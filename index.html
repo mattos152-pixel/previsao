@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Previsão Cocal</title>
+<meta name="apple-mobile-web-app-title" content="Previsão">
+<meta name="theme-color" content="#12402b">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a13);--ink:light-dark(#14211a,#eef5f0);--mut:light-dark(#55645b,#a4b5aa);--line:light-dark(#d9e1dc,#2a3b31);--soft:light-dark(#eef4f0,#15271d);--rain:light-dark(#a9cbef,#2c5a8c);
+--m0:light-dark(#1f5fc4,#7fb2ff);--m1:light-dark(#c9520a,#ff9d5c);--m2:light-dark(#8436b8,#d29bf5)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{background:#12402b;color:#fff;padding:20px 16px 24px}
+header>*,main{max-width:720px;margin-inline:auto}
+main{padding:0 16px 40px}
+h1{font-size:18px;margin:0 0 12px}h2{font-size:21px;margin:30px 0 8px;line-height:1.2}
+button{font:inherit;min-height:44px;border-radius:22px;border:1px solid var(--line);background:none;color:inherit;padding:0 15px;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #f2c230;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+header button{border-color:#5d8571}header button[aria-pressed=true]{background:#fff;color:#12402b;font-weight:600}
+main button[aria-pressed=true]{background:#12402b;color:#fff;border-color:#5d8571;font-weight:600}
+#cf{margin-top:14px;border-top:1px solid #3f6b54;padding-top:12px}#cf label{font-size:14px}#cq{flex:1 1 180px;min-height:44px;font:inherit;border:0;border-radius:22px;padding:0 16px;background:#fff;color:#14211a}#cm{font-size:15px;margin:8px 0}#cr button{display:block;width:100%;text-align:left;border-radius:10px;margin-bottom:6px}#big{font-size:68px;font-weight:300;line-height:1;margin:22px 0 6px}
+#head{font-size:20px;line-height:1.3;margin:0 0 14px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 14px}.facts dt{font-size:14px;color:#c3d9cc}.facts dd{margin:0;font-size:19px;font-weight:600}
+#conf{margin:0;border-top:1px solid #3f6b54;padding-top:12px;font-size:15px}
+#st{font-size:14px;color:var(--mut);margin:12px 0 0}.err{color:light-dark(#a32012,#ffa698)!important}
+.day{display:grid;grid-template-columns:62px 1fr 78px 72px;gap:8px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 4px;font-size:15px}
+main .day[aria-pressed=true]{background:var(--soft);color:var(--ink)}
+.day small{display:block;color:var(--mut);font-size:13px;font-weight:400}
+.day span:nth-child(n+3){text-align:right}
+svg{display:block;width:100%;height:230px;touch-action:pan-y;margin-top:8px}svg text{font-size:13px;fill:var(--mut)}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin:4px 0}.key b{display:inline-block;width:14px;height:4px;margin-right:5px;vertical-align:middle}
+#read{font-size:15px;min-height:48px;margin:6px 0 0}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:right;padding:9px 4px;border-bottom:1px solid var(--line)}th:first-child{text-align:left}thead th{font-weight:400;color:var(--mut);font-size:13px}tr:last-child{font-weight:700}
+iframe{width:100%;height:400px;border:0;margin-top:12px;background:var(--soft)}
+footer,.note{font-size:14px;color:var(--mut)}a{color:inherit}.rad{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.rad a{background:#12402b;color:#fff;border-radius:12px;padding:12px;text-decoration:none}.rad a:last-child{grid-column:1/-1}.rad small{display:block;font-size:13px;color:#c3d9cc}.lk{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border:1px solid var(--line);border-radius:22px;text-decoration:none}
+</style></head><body>
+<header><h1>Previsão combinada do tempo</h1><div class="row" id="places"></div>
+<form id="cf" hidden><label for="cq">Nome da cidade</label><div class="row"><input id="cq" type="search" autocomplete="off" placeholder="Ex.: Presidente Prudente"><button>Buscar</button></div><p id="cm" role="status"></p><div id="cr"></div><button type="button" id="cg">Usar meu GPS</button></form>
+<p id="big">–</p><p id="head">Buscando a previsão…</p>
+<dl class="facts"><div><dt>Chuva hoje</dt><dd id="fr">–</dd></div><div><dt>Mín. e máx.</dt><dd id="ft">–</dd></div><div><dt>Rajada hoje</dt><dd id="fw">–</dd></div></dl>
+<p id="conf"></p></header>
+<main><p id="st" role="status"></p>
+<button id="re">Atualizar</button>
+<h2>Mapa do Windy</h2><div class="row" id="wb"></div><iframe id="wf" title="Mapa do Windy" loading="lazy"></iframe><p><a id="wl" target="_blank" rel="noopener">Abrir no Windy</a></p>
+<h2>Radar do IPMet (Unesp)</h2><p class="note">Mostra a chuva que já está caindo. Abre no site do IPMet e não entra na média.</p><div class="rad"><a target="_blank" rel="noopener" href="https://www.ipmetradar.com.br/1mobileGis.php"><b>PPI GIS Local</b><small>chuva onde você está</small></a><a target="_blank" rel="noopener" href="https://www.ipmetradar.com.br/2imagemRadar.php"><b>Imagem de Radar</b><small>última imagem</small></a><a target="_blank" rel="noopener" href="https://www.ipmetradar.com.br/2radarGis.php"><b>Radar PPI GIS</b><small>onde está chovendo</small></a><a target="_blank" rel="noopener" href="https://www.ipmetradar.com.br/cgi-bin/intMob.cgi"><b>Radar Cidades</b><small>municípios sobre o radar</small></a><a target="_blank" rel="noopener" href="https://www.ipmetradar.com.br/2animRadar.php"><b>Radar Animado</b><small>para onde a chuva vai</small></a></div><div class="row"><a class="lk" target="_blank" rel="noopener" href="https://www.ipmetradar.com.br/2prevcid.php">Previsão por cidade</a><a class="lk" target="_blank" rel="noopener" href="https://www.ipmetradar.com.br/2tempo.php">Boletim do tempo</a><a class="lk" target="_blank" rel="noopener" href="https://www.ipmetradar.com.br/2push/2push.php">Alertas da cidade</a></div>
+<h2 id="ct">Próximas 24 horas</h2><div class="row" id="vars"></div>
+<svg id="ch" role="img" aria-label="Gráfico por hora dos três modelos"></svg><div class="key" id="key"></div><p id="read"></p>
+<h2>7 dias</h2><p class="note">Toque em um dia para ver as horas e a comparação.</p><div id="days"></div>
+<h2 id="tt">O que cada modelo diz</h2><table><thead><tr><th>Modelo</th><th>Chuva</th><th>Mín./máx.</th><th>Vento</th><th>Rajada</th></tr></thead><tbody id="tb"></tbody></table>
+<footer><p>Confiança: alta quando os três modelos concordam sobre chuva e temperatura; cai quando divergem, quando falta um modelo e a partir do 5º dia. É uma regra simples deste app, não uma probabilidade oficial.</p><p>Para raios, vendaval ou trabalho de risco, siga os avisos do INMET, da Defesa Civil e da segurança da usina.</p><p>Dados: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), com ECMWF, NOAA e DWD. Valores combinados por este app.</p></footer></main>
+<script>{
+const $=i=>document.getElementById(i),M=[['ecmwf_ifs025','ECMWF'],['gfs_seamless','GFS'],['icon_seamless','ICON']];
+const P=[{n:'Usina Cocal',a:-22.5309,o:-51.5091},{n:'Tarumã',a:-22.7467,o:-50.5772}];
+const V=[['precipitation','Chuva','mm',1],['temperature_2m','Temperatura','°C',0],['wind_speed_10m','Vento','km/h',0],['wind_gusts_10m','Rajada','km/h',0]];
+const D=['temperature_2m_max','temperature_2m_min','precipitation_sum','wind_speed_10m_max','wind_gusts_10m_max'];
+const W=[['rain','Chuva'],['wind','Vento'],['radar','Radar']];
+let p=0,v=0,day=null,data=null,seq=0,w='rain',pick=null;
+const ok=a=>a.filter(x=>typeof x==='number'&&isFinite(x)),avg=a=>{a=ok(a);return a.length?a.reduce((s,x)=>s+x,0)/a.length:null};
+const f=(x,d=0)=>x==null?'–':x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const mm=x=>x==null?'–':f(x,x<10?1:0)+' mm';
+const save=(k,x)=>{try{localStorage.setItem(k,JSON.stringify(x))}catch{}},load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+const btns=(el,arr,cur,fn)=>{el.replaceChildren(...arr.map((t,i)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',i===cur);b.onclick=()=>fn(i);return b}))};
+const ck=q=>'prev:'+q.a+','+q.o;
+const good=()=>data.m.filter(Boolean);
+// valores de uma variável em cada modelo, alinhados pelo horário/data
+const at=(m,s,k,t)=>{if(!m)return null;const i=m[s].time.indexOf(t);const x=i<0?null:m[s][k]?.[i];return x??null};
+const H=(k,t)=>data.m.map(m=>at(m,'hourly',k,t)),DD=(k,t)=>data.m.map(m=>at(m,'daily',k,t));
+const nowH=()=>new Date(Date.now()+good()[0].utc_offset_seconds*1e3).toISOString().slice(0,13)+':00';
+const dates=()=>good()[0].daily.time.filter(d=>d>=nowH().slice(0,10));
+const name=(d,i)=>i===0&&d===nowH().slice(0,10)?'Hoje':new Date(d+'T12:00:00Z').toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',timeZone:'UTC'}).replace('.','');
+function conf(d,i){const r=ok(DD(D[2],d)),t=ok(DD(D[0],d));if(r.length<2)return['sem comparação','só um modelo respondeu para este dia.'];
+ const wet=r.filter(x=>x>=1).length,sp=Math.max(...r)-Math.min(...r),ts=t.length>1?Math.max(...t)-Math.min(...t):0;let s=2,why=[];
+ if(wet&&wet<r.length){s--;why.push(wet+' de '+r.length+' modelos indicam chuva')}else why.push(wet?'todos indicam chuva':'nenhum indica chuva relevante');
+ if(sp>10){s--;why.push('o volume varia de '+mm(Math.min(...r))+' a '+mm(Math.max(...r)))}
+ if(ts>4){s--;why.push('a máxima varia '+f(ts)+' °C')}
+ if(i>=4&&s>1){s=1;why.push('dia ainda distante')}if(r.length<3&&s>1){s=1;why.push('falta um modelo')}
+ return[['baixa','média','alta'][Math.max(0,s)],why.join('; ')+'.']}
+function draw(){btns($('places'),[...P.map(x=>x.n),P[2]?'Trocar cidade':'Outra cidade'],p,i=>{if(i<P.length){$('cf').hidden=true;go(i)}else{$('cf').hidden=!$('cf').hidden;if(!$('cf').hidden)$('cq').focus()}});
+ btns($('vars'),V.map(x=>x[1]),v,i=>{v=i;pick=null;draw()});btns($('wb'),W.map(x=>x[1]),W.findIndex(x=>x[0]===w),i=>{w=W[i][0];wind();draw()});
+ if(!data||!good().length||!dates().length)return;
+ const n=nowH(),ds=dates(),t0=ds[0];if(day&&!ds.includes(day))day=null;
+ $('big').textContent=f(avg(H('temperature_2m',n)))+'°';
+ const r=avg(DD(D[2],t0));$('fr').textContent=mm(r);$('ft').textContent=f(avg(DD(D[1],t0)))+'° / '+f(avg(DD(D[0],t0)))+'°';$('fw').textContent=f(avg(DD(D[4],t0)))+' km/h';
+ const T=good()[0].hourly.time.filter(t=>t>n).slice(0,48);// chuva da API = soma da hora anterior
+ const nx=T.find(t=>{const a=ok(H('precipitation',t));return a.length&&a.filter(x=>x>=.2).length*2>a.length});
+ if(nx){const s=new Date(Date.parse(nx+':00Z')-36e5).toISOString(),a=ok(H('precipitation',nx)),dd=s.slice(0,10);
+ $('head').textContent='Próxima chuva provável: '+(dd===n.slice(0,10)?'hoje':dd===ds[1]?'amanhã':name(dd,9))+' por volta das '+ +s.slice(11,13)+'h ('+a.filter(x=>x>=.2).length+' de '+a.length+' modelos)'}
+ else $('head').textContent='Sem chuva na maioria dos modelos nas próximas 48 horas';
+ const c=conf(t0,0);$('conf').textContent='Confiança para hoje: '+c[0]+'. '+c[1][0].toUpperCase()+c[1].slice(1);
+ $('days').replaceChildren(...ds.map((d,i)=>{const b=document.createElement('button'),rr=ok(DD(D[2],d)),x=conf(d,i);b.className='day';b.setAttribute('aria-pressed',d===(day||t0));
+ b.innerHTML=`<span>${name(d,i)}</span><span>${mm(avg(rr))}<small>confiança ${x[0]}</small></span><span>${f(avg(DD(D[1],d)))}° / ${f(avg(DD(D[0],d)))}°</span><span>${f(avg(DD(D[4],d)))}<small>km/h raj.</small></span>`;
+ b.onclick=()=>{day=d;pick=null;draw();$('ct').scrollIntoView({block:'start'})};return b}));
+ const d=day||t0,row=(nm,g)=>`<tr><th scope="row">${nm}</th><td>${mm(g(2))}</td><td>${f(g(1))}/${f(g(0))}°</td><td>${f(g(3))}</td><td>${f(g(4))}</td></tr>`;
+ $('tt').textContent='O que cada modelo diz: '+name(d,ds.indexOf(d)).toLowerCase();
+ $('tb').innerHTML=M.map((m,i)=>row(m[1],k=>DD(D[k],d)[i])).join('')+row('Média',k=>avg(DD(D[k],d)));chart()}
+function chart(){const n=nowH(),all=good()[0].hourly.time,T=day?all.filter(t=>t.startsWith(day)):all.filter(t=>t>=n).slice(0,24),[k,lab,u,dec]=V[v];
+ $('ct').textContent=day?lab+' por hora: '+name(day,dates().indexOf(day)).toLowerCase():'Próximas 24 horas';
+ const S=T.map(t=>H(k,t)),A=S.map(avg),vals=ok(S.flat()),w=$('ch').clientWidth,h=230,l=34,b=26;if(!vals.length||!w){$('ch').innerHTML='';$('read').textContent='Sem dados para este dia.';return}
+ let lo=v===1?Math.floor(Math.min(...vals)-1):0,hi=Math.max(...vals)*(v===1?1:1.1);if(v===1)hi=Math.ceil(hi+1);hi=Math.max(hi,lo+(v===0?2:5));
+ const st=(w-l-6)/T.length,X=i=>l+st*(i+.5),Y=y=>h-b-(y-lo)/(hi-lo)*(h-b-12);
+ const path=a=>{let s='',pen=0;a.forEach((y,i)=>{if(y==null)pen=0;else{s+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(y).toFixed(1);pen=1}});return s};
+ let s='';for(let i=0;i<4;i++){const y=lo+(hi-lo)*i/3;s+=`<path d="M${l} ${Y(y)}H${w}" stroke="var(--line)"/><text x="0" y="${Y(y)+4}">${f(y,hi-lo<6?1:0)}</text>`}
+ T.forEach((t,i)=>{if(i%6===0)s+=`<text x="${X(i)}" y="${h-6}" text-anchor="${i?'middle':'start'}">${+t.slice(11,13)}h</text>`});
+ if(pick!=null)s+=`<rect x="${X(pick)-st/2}" y="12" width="${st}" height="${h-b-12}" fill="var(--line)"/>`;
+ if(v===0)A.forEach((y,i)=>{if(y)s+=`<rect x="${X(i)-st*.4}" y="${Y(y)}" width="${st*.8}" height="${h-b-Y(y)}" fill="var(--rain)"/>`});
+ M.forEach((m,j)=>s+=`<path d="${path(S.map(a=>a[j]))}" fill="none" stroke="var(--m${j})" stroke-width="1.7"/>`);
+ if(v)s+=`<path d="${path(A)}" fill="none" stroke="var(--ink)" stroke-width="3.5"/>`;
+ $('ch').innerHTML=s;$('key').innerHTML=M.map((m,j)=>`<span><b style="background:var(--m${j})"></b>${m[1]}</span>`).join('')+`<span><b style="background:var(${v?'--ink':'--rain'})"></b>Média</span>`;
+ $('read').textContent=pick==null?'Toque no gráfico para ver os valores de cada hora ('+u+').':+T[pick].slice(11,13)+'h: média '+f(A[pick],dec)+' '+u+' ('+M.map((m,j)=>m[1]+' '+f(S[pick][j],dec)).join(', ')+')';
+ $('ch').onclick=e=>{pick=Math.max(0,Math.min(T.length-1,Math.floor((e.clientX-$('ch').getBoundingClientRect().left-l)/st)));chart()}}
+function wind(){const q=P[p],a=q.a.toFixed(3),o=q.o.toFixed(3);$('wf').src=`https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km%2Fh&zoom=8&overlay=${w}&product=${w==='radar'?'radar':'ecmwf'}&level=surface&lat=${a}&lon=${o}&marker=true`;$('wl').href=`https://www.windy.com/${a}/${o}?${a},${o},9`}
+async function one(m,q){const c=new AbortController(),t=setTimeout(()=>c.abort(),15e3);try{
+ const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${q.a}&longitude=${q.o}&hourly=${V.map(x=>x[0])}&daily=${D}&models=${m}&forecast_days=7&timezone=auto`,{signal:c.signal});if(!r.ok)throw 0;const j=await r.json();if(!j.hourly||!j.daily)throw 0;return j}catch{return null}finally{clearTimeout(t)}}
+const stat=(t,e)=>{$('st').textContent=t;$('st').className=e?'err':''},hhmm=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+async function fetchAll(){const id=++seq,q=P[p],key=ck(q);stat('Buscando os três modelos…');const m=await Promise.all(M.map(x=>one(x[0],q)));if(id!==seq)return;
+ const miss=M.filter((x,i)=>!m[i]).map(x=>x[1]);
+ if(miss.length===3){if(data)stat('Sem conexão com a fonte. Mostrando a previsão salva em '+hhmm(data.t)+'.',1);else{$('head').textContent='Não consegui buscar a previsão';stat('Verifique a internet e toque em Atualizar. Se abriu o arquivo numa pré-visualização, abra no navegador.',1)}return}
+ data={t:Date.now(),m};if(!q.g)save(key,data);stat('Atualizado em '+hhmm(data.t)+(miss.length?'. Sem resposta de: '+miss.join(', ')+'.':', com os três modelos.'),miss.length);draw()}
+function go(i){p=i;day=pick=null;data=P[i].g?null:load(ck(P[i]));if(data&&!data.m?.some(Boolean))data=null;
+ for(const x of['big','fr','ft','fw'])$(x).textContent='–';$('head').textContent='Buscando a previsão…';$('conf').textContent='';$('days').replaceChildren();$('tb').innerHTML='';$('ch').innerHTML='';$('read').textContent='';
+ save('prev-local',P[i].g?0:i);draw();wind();fetchAll()}
+function gps(){const stat=(t)=>{$('cm').textContent=t};if(!navigator.geolocation)return stat('Este navegador não oferece localização.',1);stat('Obtendo sua localização…');navigator.geolocation.getCurrentPosition(g=>{setCity({n:'Meu local',g:1,a:+g.coords.latitude.toFixed(3),o:+g.coords.longitude.toFixed(3)})},()=>stat('O celular não liberou o GPS para este arquivo. Busque a cidade pelo nome.',1),{timeout:15e3})}
+$('re').onclick=fetchAll;new ResizeObserver(()=>{if(data&&good().length&&dates().length)chart()}).observe($('ch'));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&data&&Date.now()-data.t>18e5)fetchAll()});
+function setCity(c){const o=P[2];if(o&&!o.g)try{localStorage.removeItem(ck(o))}catch{}P[2]=c;if(!c.g)save('prev-cidade',c);$('cf').hidden=true;$('cq').value='';$('cr').replaceChildren();$('cm').textContent='';go(2)}
+let cs=0;$('cf').onsubmit=async e=>{e.preventDefault();const q=$('cq').value.trim(),id=++cs;$('cr').replaceChildren();if(q.length<3){$('cm').textContent='Digite pelo menos 3 letras.';return}
+ $('cm').textContent='Buscando…';const c=new AbortController(),t=setTimeout(()=>c.abort(),15e3);
+ try{const x=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=10&language=pt&format=json&countryCode=BR&name='+encodeURIComponent(q),{signal:c.signal});if(!x.ok)throw 0;const L=(await x.json()).results||[];if(id!==cs)return;
+ $('cm').textContent=L.length?'Toque na cidade certa:':'Nenhuma cidade encontrada. Confira o nome, sem a sigla do estado.';
+ $('cr').replaceChildren(...L.map(l=>{const b=document.createElement('button');b.type='button';b.textContent=[...new Set([l.name,l.admin2,l.admin1].filter(Boolean))].join(', ');b.onclick=()=>setCity({n:l.name,a:+l.latitude.toFixed(4),o:+l.longitude.toFixed(4)});return b}))}
+ catch{if(id===cs)$('cm').textContent='Sem conexão para buscar. Abra no Chrome e verifique a internet.'}finally{clearTimeout(t)}};
+$('cg').onclick=()=>gps();
+const sc=load('prev-cidade');if(sc&&sc.n&&isFinite(sc.a)&&isFinite(sc.o))P[2]=sc;
+const pl=load('prev-local');go(P[pl]?pl:0);
+}</script></body></html>
