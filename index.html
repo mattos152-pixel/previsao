@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Previsão Cocal</title>
-<meta name="apple-mobile-web-app-title" content="Previsão">
+<title>Céu do Mattos</title>
+<meta name="apple-mobile-web-app-title" content="Céu do Mattos">
 <link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icone-192.png"><link rel="apple-touch-icon" href="icone-192.png">
 <meta name="theme-color" content="#12402b">
 <style>
@@ -13,7 +13,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans
 header{position:relative;overflow:hidden;background:linear-gradient(var(--s1),var(--s2));color:#fff;padding:20px max(16px,calc(50% - 344px)) 24px}
 main{max-width:720px;margin-inline:auto}
 main{padding:0 16px 40px}
-h1{font-size:18px;margin:0 0 12px}h2{font-size:21px;margin:30px 0 8px;line-height:1.2}
+h1{display:flex;align-items:center;gap:12px;font-size:22px;line-height:1.15;margin:0 0 16px}h1 svg{width:50px;height:45px;margin:0;flex:none}h1 small{display:block;font-size:14px;font-weight:400;margin-top:3px}h2{font-size:21px;margin:30px 0 8px;line-height:1.2}
 button{font:inherit;min-height:44px;border-radius:22px;border:1px solid var(--line);background:none;color:inherit;padding:0 15px;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:3px solid #f2c230;outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px}
@@ -48,7 +48,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:right;
 iframe{width:100%;height:400px;border:0;margin-top:12px;background:var(--soft)}
 footer,.note{font-size:14px;color:var(--mut)}a{color:inherit}.rad{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.rad a{background:var(--s1);color:#fff;border-radius:12px;padding:12px;text-decoration:none}.rad a:last-child{grid-column:1/-1}.rad small{display:block;font-size:13px;color:rgb(255 255 255/.88)}.lk{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border:1px solid var(--line);border-radius:22px;text-decoration:none}
 </style></head><body>
-<header><div id="sky" aria-hidden="true"><i class="st"></i><i class="ra"></i><i class="ne"></i></div><h1>Previsão combinada do tempo</h1><div class="row" id="places"></div>
+<header><div id="sky" aria-hidden="true"><i class="st"></i><i class="ra"></i><i class="ne"></i></div><h1><svg viewBox="76 84 360 324" aria-hidden="true"><circle cx="256" cy="168" r="58" fill="#ffc933"/><path d="M128 318V166L256 286 384 166V318" fill="none" stroke="var(--s1)" stroke-width="76" stroke-linejoin="round" stroke-linecap="round"/><path d="M128 318V166L256 286 384 166V318" fill="none" stroke="#fff" stroke-width="48" stroke-linejoin="round" stroke-linecap="round"/><g stroke="#8fc4ff" stroke-width="22" stroke-linecap="round"><path d="M200 352l-14 36M263 352l-14 36M326 352l-14 36"/></g></svg><span>Céu do Mattos<small>Três previsões em uma</small></span></h1><div class="row" id="places"></div>
 <form id="cf" hidden><label for="cq">Nome da cidade</label><div class="row"><input id="cq" type="search" autocomplete="off" placeholder="Ex.: Presidente Prudente"><button>Buscar</button></div><p id="cm" role="status"></p><div id="cr"></div><button type="button" id="cg">Usar meu GPS</button></form>
 <div id="art"><p id="big">–</p><svg id="ic" viewBox="0 0 150 118" aria-hidden="true"></svg></div><p id="cond"></p><p id="head">Buscando a previsão…</p>
 <dl class="facts"><div><dt>Chuva hoje</dt><dd id="fr">–</dd></div><div><dt>Mín. e máx.</dt><dd id="ft">–</dd></div><div><dt>Rajada hoje</dt><dd id="fw">–</dd></div></dl>
