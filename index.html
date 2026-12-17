@@ -7,22 +7,35 @@
 <meta name="theme-color" content="#12402b">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a13);--ink:light-dark(#14211a,#eef5f0);--mut:light-dark(#55645b,#a4b5aa);--line:light-dark(#d9e1dc,#2a3b31);--soft:light-dark(#eef4f0,#15271d);--rain:light-dark(#a9cbef,#2c5a8c);
---m0:light-dark(#1f5fc4,#7fb2ff);--m1:light-dark(#c9520a,#ff9d5c);--m2:light-dark(#8436b8,#d29bf5)}
+--s1:#12402b;--s2:#12402b;--m0:light-dark(#1f5fc4,#7fb2ff);--m1:light-dark(#c9520a,#ff9d5c);--m2:light-dark(#8436b8,#d29bf5)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-header{background:#12402b;color:#fff;padding:20px max(16px,calc(50% - 344px)) 24px}
+header{position:relative;overflow:hidden;background:linear-gradient(var(--s1),var(--s2));color:#fff;padding:20px max(16px,calc(50% - 344px)) 24px}
 main{max-width:720px;margin-inline:auto}
 main{padding:0 16px 40px}
 h1{font-size:18px;margin:0 0 12px}h2{font-size:21px;margin:30px 0 8px;line-height:1.2}
 button{font:inherit;min-height:44px;border-radius:22px;border:1px solid var(--line);background:none;color:inherit;padding:0 15px;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:3px solid #f2c230;outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px}
-header button{border-color:#5d8571}header button[aria-pressed=true]{background:#fff;color:#12402b;font-weight:600}
-main button[aria-pressed=true]{background:#12402b;color:#fff;border-color:#5d8571;font-weight:600}
-#cf{margin-top:14px;border-top:1px solid #3f6b54;padding-top:12px}#cf label{font-size:14px}#cq{flex:1 1 180px;min-height:44px;font:inherit;border:0;border-radius:22px;padding:0 16px;background:#fff;color:#14211a}#cm{font-size:15px;margin:8px 0}#cr button{display:block;width:100%;text-align:left;border-radius:10px;margin-bottom:6px}#big{font-size:68px;font-weight:300;line-height:1;margin:22px 0 6px}
+header button{border-color:rgb(255 255 255/.4)}header button[aria-pressed=true]{background:#fff;color:#14211a;font-weight:600}
+main button[aria-pressed=true]{background:var(--s1);color:#fff;border-color:rgb(255 255 255/.4);font-weight:600}
+#cf{margin-top:14px;border-top:1px solid rgb(255 255 255/.4);padding-top:12px}#cf label{font-size:14px}#cq{flex:1 1 180px;min-height:44px;font:inherit;border:0;border-radius:22px;padding:0 16px;background:#fff;color:#14211a}#cm{font-size:15px;margin:8px 0}#cr button{display:block;width:100%;text-align:left;border-radius:10px;margin-bottom:6px}header>*{position:relative}
+#sky{position:absolute;inset:0;pointer-events:none}
+#sky i{position:absolute;inset:-120px 0 0;display:none}
+[data-w$="-n"] #sky .st{display:block;opacity:.75;background:radial-gradient(1.5px 1.5px at 30px 40px,#fff,#fff0),radial-gradient(1px 1px at 110px 130px,#fff,#fff0),radial-gradient(1.5px 1.5px at 190px 70px,#fff,#fff0),radial-gradient(1px 1px at 240px 180px,#fff,#fff0);background-size:270px 210px}
+[data-w^=nublado] #sky .st,[data-w^=chuva] #sky .st,[data-w^=tempestade] #sky .st,[data-w^=neblina] #sky .st{display:none}
+[data-w^=chuva] #sky .ra,[data-w^=tempestade] #sky .ra{display:block;opacity:.17;background:linear-gradient(100deg,#fff0 48%,#cfe6ff 49%,#cfe6ff 51%,#fff0 52%) 0 0/34px 60px,linear-gradient(100deg,#fff0 48%,#cfe6ff 49%,#cfe6ff 50%,#fff0 51%) 17px 30px/52px 60px;-webkit-mask:repeating-linear-gradient(#000 0 16px,#0000 16px 40px);mask:repeating-linear-gradient(#000 0 16px,#0000 16px 40px);animation:ca 1.1s linear infinite}
+[data-w^=neblina] #sky .ne{display:block;opacity:.1;background:repeating-linear-gradient(#fff0 0 26px,#fff 40px 46px,#fff0 60px 74px)}
+[data-w^=tempestade] #sky .ra{animation-duration:.7s}
+@keyframes ca{to{transform:translateY(120px)}}
+@keyframes fl{0%,100%{transform:translateX(-4px)}50%{transform:translateX(6px)}}
+#art{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}#art svg{width:150px;height:118px;margin:0;flex:none}#art .nu{animation:fl 9s ease-in-out infinite}
+#big{margin:0!important}#cond{margin:0 0 4px;font-size:17px}
+@media(prefers-reduced-motion:reduce){#sky i,#art .nu{animation:none!important}}
+#big{font-size:68px;font-weight:300;line-height:1;margin:22px 0 6px}
 #head{font-size:20px;line-height:1.3;margin:0 0 14px}
-.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 14px}.facts dt{font-size:14px;color:#c3d9cc}.facts dd{margin:0;font-size:19px;font-weight:600}
-#conf{margin:0;border-top:1px solid #3f6b54;padding-top:12px;font-size:15px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 14px}.facts dt{font-size:14px;color:rgb(255 255 255/.88)}.facts dd{margin:0;font-size:19px;font-weight:600}
+#conf{margin:0;border-top:1px solid rgb(255 255 255/.4);padding-top:12px;font-size:15px}
 #st{font-size:14px;color:var(--mut);margin:12px 0 0}.err{color:light-dark(#a32012,#ffa698)!important}
 .day{display:grid;grid-template-columns:62px 1fr 78px 72px;gap:8px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 4px;font-size:15px}
 main .day[aria-pressed=true]{background:var(--soft);color:var(--ink)}
@@ -33,11 +46,11 @@ svg{display:block;width:100%;height:230px;touch-action:pan-y;margin-top:8px}svg 
 #read{font-size:15px;min-height:48px;margin:6px 0 0}
 table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:right;padding:9px 4px;border-bottom:1px solid var(--line)}th:first-child{text-align:left}thead th{font-weight:400;color:var(--mut);font-size:13px}tr:last-child{font-weight:700}
 iframe{width:100%;height:400px;border:0;margin-top:12px;background:var(--soft)}
-footer,.note{font-size:14px;color:var(--mut)}a{color:inherit}.rad{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.rad a{background:#12402b;color:#fff;border-radius:12px;padding:12px;text-decoration:none}.rad a:last-child{grid-column:1/-1}.rad small{display:block;font-size:13px;color:#c3d9cc}.lk{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border:1px solid var(--line);border-radius:22px;text-decoration:none}
+footer,.note{font-size:14px;color:var(--mut)}a{color:inherit}.rad{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.rad a{background:var(--s1);color:#fff;border-radius:12px;padding:12px;text-decoration:none}.rad a:last-child{grid-column:1/-1}.rad small{display:block;font-size:13px;color:rgb(255 255 255/.88)}.lk{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border:1px solid var(--line);border-radius:22px;text-decoration:none}
 </style></head><body>
-<header><h1>Previsão combinada do tempo</h1><div class="row" id="places"></div>
+<header><div id="sky" aria-hidden="true"><i class="st"></i><i class="ra"></i><i class="ne"></i></div><h1>Previsão combinada do tempo</h1><div class="row" id="places"></div>
 <form id="cf" hidden><label for="cq">Nome da cidade</label><div class="row"><input id="cq" type="search" autocomplete="off" placeholder="Ex.: Presidente Prudente"><button>Buscar</button></div><p id="cm" role="status"></p><div id="cr"></div><button type="button" id="cg">Usar meu GPS</button></form>
-<p id="big">–</p><p id="head">Buscando a previsão…</p>
+<div id="art"><p id="big">–</p><svg id="ic" viewBox="0 0 150 118" aria-hidden="true"></svg></div><p id="cond"></p><p id="head">Buscando a previsão…</p>
 <dl class="facts"><div><dt>Chuva hoje</dt><dd id="fr">–</dd></div><div><dt>Mín. e máx.</dt><dd id="ft">–</dd></div><div><dt>Rajada hoje</dt><dd id="fw">–</dd></div></dl>
 <p id="conf"></p></header>
 <main><p id="st" role="status"></p>
@@ -78,7 +91,7 @@ function conf(d,i){const r=ok(DD(D[2],d)),t=ok(DD(D[0],d));if(r.length<2)return[
  return[['baixa','média','alta'][Math.max(0,s)],why.join('; ')+'.']}
 function draw(){btns($('places'),[...P.map(x=>x.n),P[2]?'Trocar cidade':'Outra cidade'],p,i=>{if(i<P.length){$('cf').hidden=true;go(i)}else{$('cf').hidden=!$('cf').hidden;if(!$('cf').hidden)$('cq').focus()}});
  btns($('vars'),V.map(x=>x[1]),v,i=>{v=i;pick=null;draw()});btns($('wb'),W.map(x=>x[1]),W.findIndex(x=>x[0]===w),i=>{w=W[i][0];wind();draw()});
- if(!data||!good().length||!dates().length)return;
+ sky();if(!data||!good().length||!dates().length)return;
  const n=nowH(),ds=dates(),t0=ds[0];if(day&&!ds.includes(day))day=null;
  $('big').textContent=f(avg(H('temperature_2m',n)))+'°';
  const r=avg(DD(D[2],t0));$('fr').textContent=mm(r);$('ft').textContent=f(avg(DD(D[1],t0)))+'° / '+f(avg(DD(D[0],t0)))+'°';$('fw').textContent=f(avg(DD(D[4],t0)))+' km/h';
@@ -94,6 +107,18 @@ function draw(){btns($('places'),[...P.map(x=>x.n),P[2]?'Trocar cidade':'Outra c
  const d=day||t0,row=(nm,g)=>`<tr><th scope="row">${nm}</th><td>${mm(g(2))}</td><td>${f(g(1))}/${f(g(0))}°</td><td>${f(g(3))}</td><td>${f(g(4))}</td></tr>`;
  $('tt').textContent='O que cada modelo diz: '+name(d,ds.indexOf(d)).toLowerCase();
  $('tb').innerHTML=M.map((m,i)=>row(m[1],k=>DD(D[k],d)[i])).join('')+row('Média',k=>avg(DD(D[k],d)));chart()}
+const TH={limpo:['Céu limpo','#0b5c9e','#1a70b3'],parcial:['Parcialmente nublado','#1b5f8f','#37728f'],nublado:['Nublado','#46555f','#5d6c76'],chuva:['Chuva','#263e52','#3a566c'],tempestade:['Tempestade','#231f3d','#3c3a5c'],neblina:['Neblina','#56646a','#65737a'],
+'limpo-n':['Noite de céu limpo','#081a3a','#16305c'],'parcial-n':['Noite parcialmente nublada','#101f3a','#25385a'],'nublado-n':['Noite nublada','#1d262e','#333f49'],'chuva-n':['Chuva','#101d29','#22374a'],'tempestade-n':['Tempestade','#14112a','#2b2848'],'neblina-n':['Neblina','#262f34','#3d484e']};
+const maj=(a,t)=>{a=ok(a);return a.length>0&&a.filter(t).length*2>a.length};
+// tempo previsto para a hora atual, pela maioria dos modelos
+function sky(){let k='';if(data&&good().length){const n=nowH(),nx=new Date(Date.parse(n+':00Z')+36e5).toISOString().slice(0,16),cod=H('weather_code',nx),cl=avg(H('cloud_cover',n)),d=ok(H('is_day',n)),h=+n.slice(11,13),dia=d.length?d[0]===1:h>=6&&h<18;
+ if(maj(cod,x=>x>=95))k='tempestade';else if(maj(H('precipitation',nx),x=>x>=.2))k='chuva';else if(maj(H('weather_code',n),x=>x===45||x===48))k='neblina';else if(cl!=null)k=cl<30?'limpo':cl<75?'parcial':'nublado';
+ if(k&&!dia)k+='-n'}
+ const R=document.documentElement,t=TH[k]||['','#12402b','#12402b'],b=k.split('-')[0],nt=k.endsWith('-n');R.dataset.w=k;R.style.setProperty('--s1',t[1]);R.style.setProperty('--s2',t[2]);document.querySelector('meta[name=theme-color]').content=t[1];
+ $('cond').textContent=t[0]?'Agora, pela previsão: '+t[0].toLowerCase():'';
+ const ast=(x,y,q)=>nt?`<path transform="translate(${x} ${y}) scale(${q/30})" d="M8-29A30 30 0 1 0 29 12 24 24 0 0 1 8-29Z" fill="#f4eecb"/>`:`<circle cx="${x}" cy="${y}" r="${q*1.4}" fill="#ffd54a" opacity=".25"/><circle cx="${x}" cy="${y}" r="${q}" fill="#ffd54a"/>`;
+ const nu=(c,o=0)=>`<g class="nu" fill="${c}"><circle cx="48" cy="${62+o}" r="22"/><circle cx="76" cy="${48+o}" r="29"/><circle cx="106" cy="${63+o}" r="21"/><rect x="48" y="${58+o}" width="58" height="26"/></g>`,go=`<path d="M52 94l-6 16M78 94l-6 16M104 94l-6 16" stroke="#a9d3ff" stroke-width="6" stroke-linecap="round"/>`;
+ $('ic').innerHTML={limpo:ast(84,58,34),parcial:ast(104,38,25)+nu(nt?'#c6d0de':'#fff',8),nublado:nu('#aab6bf',-8)+nu('#e4eaee',14),chuva:nu('#d3dde6',0)+go,tempestade:nu('#b9b7cf',0)+'<path d="M82 78L62 102H76L68 118 94 94H80L90 78Z" fill="#ffd54a"/>',neblina:nu('#dfe5e8',-8)+'<path d="M30 90H120M42 104H108" stroke="#dfe5e8" stroke-width="6" stroke-linecap="round"/>'}[b]||''}
 function chart(){const n=nowH(),all=good()[0].hourly.time,T=day?all.filter(t=>t.startsWith(day)):all.filter(t=>t>=n).slice(0,24),[k,lab,u,dec]=V[v];
  $('ct').textContent=day?lab+' por hora: '+name(day,dates().indexOf(day)).toLowerCase():'Próximas 24 horas';
  const S=T.map(t=>H(k,t)),A=S.map(avg),vals=ok(S.flat()),w=$('ch').clientWidth,h=230,l=34,b=26;if(!vals.length||!w){$('ch').innerHTML='';$('read').textContent='Sem dados para este dia.';return}
@@ -111,7 +136,7 @@ function chart(){const n=nowH(),all=good()[0].hourly.time,T=day?all.filter(t=>t.
  $('ch').onclick=e=>{pick=Math.max(0,Math.min(T.length-1,Math.floor((e.clientX-$('ch').getBoundingClientRect().left-l)/st)));chart()}}
 function wind(){const q=P[p],a=q.a.toFixed(3),o=q.o.toFixed(3);$('wf').src=`https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km%2Fh&zoom=8&overlay=${w}&product=${w==='radar'?'radar':'ecmwf'}&level=surface&lat=${a}&lon=${o}&marker=true`;$('wl').href=`https://www.windy.com/${a}/${o}?${a},${o},9`}
 async function one(m,q){const c=new AbortController(),t=setTimeout(()=>c.abort(),15e3);try{
- const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${q.a}&longitude=${q.o}&hourly=${V.map(x=>x[0])}&daily=${D}&models=${m}&forecast_days=7&timezone=auto`,{signal:c.signal});if(!r.ok)throw 0;const j=await r.json();if(!j.hourly||!j.daily)throw 0;return j}catch{return null}finally{clearTimeout(t)}}
+ const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${q.a}&longitude=${q.o}&hourly=${V.map(x=>x[0])},cloud_cover,weather_code,is_day&daily=${D}&models=${m}&forecast_days=7&timezone=auto`,{signal:c.signal});if(!r.ok)throw 0;const j=await r.json();if(!j.hourly||!j.daily)throw 0;return j}catch{return null}finally{clearTimeout(t)}}
 const stat=(t,e)=>{$('st').textContent=t;$('st').className=e?'err':''},hhmm=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 async function fetchAll(){const id=++seq,q=P[p],key=ck(q);stat('Buscando os três modelos…');const m=await Promise.all(M.map(x=>one(x[0],q)));if(id!==seq)return;
  const miss=M.filter((x,i)=>!m[i]).map(x=>x[1]);
