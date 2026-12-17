@@ -1,7 +1,7 @@
 {
  "id": "./",
- "name": "Céu do Mattos",
- "short_name": "Céu do Mattos",
+ "name": "M Previsão",
+ "short_name": "Previsão",
  "description": "Previsão do tempo combinada de três modelos",
  "lang": "pt-BR",
  "start_url": "./",

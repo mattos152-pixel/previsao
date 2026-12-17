@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Céu do Mattos</title>
-<meta name="apple-mobile-web-app-title" content="Céu do Mattos">
+<title>M Previsão</title>
+<meta name="apple-mobile-web-app-title" content="Previsão">
 <link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icone-192.png"><link rel="apple-touch-icon" href="icone-192.png">
 <meta name="theme-color" content="#12402b">
 <style>
@@ -13,7 +13,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans
 header{position:relative;overflow:hidden;background:linear-gradient(var(--s1),var(--s2));color:#fff;padding:20px max(16px,calc(50% - 344px)) 24px}
 main{max-width:720px;margin-inline:auto}
 main{padding:0 16px 40px}
-h1{display:flex;align-items:center;gap:12px;font-size:22px;line-height:1.15;margin:0 0 16px}h1 svg{width:50px;height:45px;margin:0;flex:none}h1 small{display:block;font-size:14px;font-weight:400;margin-top:3px}h2{font-size:21px;margin:30px 0 8px;line-height:1.2}
+h1{display:inline-flex;flex-direction:column;align-items:center;gap:3px;font-size:19px;line-height:1.1;margin:0 0 14px}h1 svg{width:80px;height:72px;margin:0}h2{font-size:21px;margin:30px 0 8px;line-height:1.2}
 button{font:inherit;min-height:44px;border-radius:22px;border:1px solid var(--line);background:none;color:inherit;padding:0 15px;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:3px solid #f2c230;outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px}
@@ -37,7 +37,7 @@ main button[aria-pressed=true]{background:var(--s1);color:#fff;border-color:rgb(
 .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 14px}.facts dt{font-size:14px;color:rgb(255 255 255/.88)}.facts dd{margin:0;font-size:19px;font-weight:600}
 #conf{margin:0;border-top:1px solid rgb(255 255 255/.4);padding-top:12px;font-size:15px}
 #st{font-size:14px;color:var(--mut);margin:12px 0 0}.err{color:light-dark(#a32012,#ffa698)!important}
-.day{display:grid;grid-template-columns:62px 1fr 78px 72px;gap:8px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 4px;font-size:15px}
+.day{display:grid;grid-template-columns:62px 1fr 80px 66px;gap:6px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 4px;font-size:15px}
 main .day[aria-pressed=true]{background:var(--soft);color:var(--ink)}
 .day small{display:block;color:var(--mut);font-size:13px;font-weight:400}
 .day span:nth-child(n+3){text-align:right}
@@ -46,9 +46,9 @@ svg{display:block;width:100%;height:230px;touch-action:pan-y;margin-top:8px}svg 
 #read{font-size:15px;min-height:48px;margin:6px 0 0}
 table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:right;padding:9px 4px;border-bottom:1px solid var(--line)}th:first-child{text-align:left}thead th{font-weight:400;color:var(--mut);font-size:13px}tr:last-child{font-weight:700}
 iframe{width:100%;height:400px;border:0;margin-top:12px;background:var(--soft)}
-footer,.note{font-size:14px;color:var(--mut)}a{color:inherit}.rad{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.rad a{background:var(--s1);color:#fff;border-radius:12px;padding:12px;text-decoration:none}.rad a:last-child{grid-column:1/-1}.rad small{display:block;font-size:13px;color:rgb(255 255 255/.88)}.lk{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border:1px solid var(--line);border-radius:22px;text-decoration:none}
+#days{background:var(--soft);border:2px solid var(--s1);border-radius:14px;overflow:hidden}#days .day{padding:12px 8px;font-size:15px;font-weight:600}.day span:first-child{white-space:nowrap}#days .day:last-child{border-bottom:0}main #days .day[aria-pressed=true]{background:var(--line)}h3{font-size:17px;margin:24px 0 2px}#tr .note{margin:0 0 4px}#trend .day{color:var(--mut);padding:5px 12px;font-size:14px}footer,.note{font-size:14px;color:var(--mut)}a{color:inherit}.rad{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.rad a{background:var(--s1);color:#fff;border-radius:12px;padding:12px;text-decoration:none}.rad a:last-child{grid-column:1/-1}.rad small{display:block;font-size:13px;color:rgb(255 255 255/.88)}.lk{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border:1px solid var(--line);border-radius:22px;text-decoration:none}
 </style></head><body>
-<header><div id="sky" aria-hidden="true"><i class="st"></i><i class="ra"></i><i class="ne"></i></div><h1><svg viewBox="76 84 360 324" aria-hidden="true"><circle cx="256" cy="168" r="58" fill="#ffc933"/><path d="M128 318V166L256 286 384 166V318" fill="none" stroke="var(--s1)" stroke-width="76" stroke-linejoin="round" stroke-linecap="round"/><path d="M128 318V166L256 286 384 166V318" fill="none" stroke="#fff" stroke-width="48" stroke-linejoin="round" stroke-linecap="round"/><g stroke="#8fc4ff" stroke-width="22" stroke-linecap="round"><path d="M200 352l-14 36M263 352l-14 36M326 352l-14 36"/></g></svg><span>Céu do Mattos<small>Três previsões em uma</small></span></h1><div class="row" id="places"></div>
+<header><div id="sky" aria-hidden="true"><i class="st"></i><i class="ra"></i><i class="ne"></i></div><h1><svg viewBox="76 84 360 324" aria-hidden="true"><circle cx="256" cy="168" r="58" fill="#ffc933"/><path d="M128 318V166L256 286 384 166V318" fill="none" stroke="var(--s1)" stroke-width="76" stroke-linejoin="round" stroke-linecap="round"/><path d="M128 318V166L256 286 384 166V318" fill="none" stroke="#fff" stroke-width="48" stroke-linejoin="round" stroke-linecap="round"/><g stroke="#8fc4ff" stroke-width="22" stroke-linecap="round"><path d="M200 352l-14 36M263 352l-14 36M326 352l-14 36"/></g></svg><span>Previsão</span></h1><div class="row" id="places"></div>
 <form id="cf" hidden><label for="cq">Nome da cidade</label><div class="row"><input id="cq" type="search" autocomplete="off" placeholder="Ex.: Presidente Prudente"><button>Buscar</button></div><p id="cm" role="status"></p><div id="cr"></div><button type="button" id="cg">Usar meu GPS</button></form>
 <div id="art"><p id="big">–</p><svg id="ic" viewBox="0 0 150 118" aria-hidden="true"></svg></div><p id="cond"></p><p id="head">Buscando a previsão…</p>
 <dl class="facts"><div><dt>Chuva hoje</dt><dd id="fr">–</dd></div><div><dt>Mín. e máx.</dt><dd id="ft">–</dd></div><div><dt>Rajada hoje</dt><dd id="fw">–</dd></div></dl>
@@ -59,9 +59,9 @@ footer,.note{font-size:14px;color:var(--mut)}a{color:inherit}.rad{display:grid;g
 <h2>Radar do IPMet (Unesp)</h2><p class="note">Mostra a chuva que já está caindo. Abre no site do IPMet e não entra na média.</p><div class="rad"><a target="_blank" rel="noopener" href="https://www.ipmetradar.com.br/1mobileGis.php"><b>PPI GIS Local</b><small>chuva onde você está</small></a><a target="_blank" rel="noopener" href="https://www.ipmetradar.com.br/2imagemRadar.php"><b>Imagem de Radar</b><small>última imagem</small></a><a target="_blank" rel="noopener" href="https://www.ipmetradar.com.br/2radarGis.php"><b>Radar PPI GIS</b><small>onde está chovendo</small></a><a target="_blank" rel="noopener" href="https://www.ipmetradar.com.br/cgi-bin/intMob.cgi"><b>Radar Cidades</b><small>municípios sobre o radar</small></a><a target="_blank" rel="noopener" href="https://www.ipmetradar.com.br/2animRadar.php"><b>Radar Animado</b><small>para onde a chuva vai</small></a></div><div class="row"><a class="lk" target="_blank" rel="noopener" href="https://www.ipmetradar.com.br/2prevcid.php">Previsão por cidade</a><a class="lk" target="_blank" rel="noopener" href="https://www.ipmetradar.com.br/2tempo.php">Boletim do tempo</a><a class="lk" target="_blank" rel="noopener" href="https://www.ipmetradar.com.br/2push/2push.php">Alertas da cidade</a></div>
 <h2 id="ct">Próximas 24 horas</h2><div class="row" id="vars"></div>
 <svg id="ch" role="img" aria-label="Gráfico por hora dos três modelos"></svg><div class="key" id="key"></div><p id="read"></p>
-<h2>7 dias</h2><p class="note">Toque em um dia para ver as horas e a comparação.</p><div id="days"></div>
+<h2>Próximos 7 dias</h2><p class="note">Toque em um dia para ver as horas e a comparação.</p><div id="days"></div><section id="tr" hidden><h3>Tendência: 8º ao 15º dia</h3><p class="note">Só ECMWF e GFS chegam até aqui. Serve para ter uma ideia, não para marcar serviço.</p><div id="trend"></div></section>
 <h2 id="tt">O que cada modelo diz</h2><table><thead><tr><th>Modelo</th><th>Chuva</th><th>Mín./máx.</th><th>Vento</th><th>Rajada</th></tr></thead><tbody id="tb"></tbody></table>
-<footer><p>Confiança: alta quando os três modelos concordam sobre chuva e temperatura; cai quando divergem, quando falta um modelo e a partir do 5º dia. É uma regra simples deste app, não uma probabilidade oficial.</p><p>Para raios, vendaval ou trabalho de risco, siga os avisos do INMET, da Defesa Civil e da segurança da usina.</p><p>Dados: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), com ECMWF, NOAA e DWD. Valores combinados por este app.</p></footer></main>
+<footer><p>Confiança: alta quando os três modelos concordam sobre chuva e temperatura; cai quando divergem, quando falta um modelo e a partir do 5º dia. Do 8º ao 15º dia é só tendência, sem nota de confiança. É uma regra simples deste app, não uma probabilidade oficial.</p><p>Para raios, vendaval ou trabalho de risco, siga os avisos do INMET, da Defesa Civil e da segurança da usina.</p><p>Dados: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), com ECMWF, NOAA e DWD. Valores combinados por este app.</p></footer></main>
 <script>{
 const $=i=>document.getElementById(i),M=[['ecmwf_ifs025','ECMWF'],['gfs_seamless','GFS'],['icon_seamless','ICON']];
 const P=[{n:'Usina Cocal',a:-22.5309,o:-51.5091},{n:'Tarumã',a:-22.7467,o:-50.5772}];
@@ -78,7 +78,8 @@ const ck=q=>'prev:'+q.a+','+q.o;
 const good=()=>data.m.filter(Boolean);
 // valores de uma variável em cada modelo, alinhados pelo horário/data
 const at=(m,s,k,t)=>{if(!m)return null;const i=m[s].time.indexOf(t);const x=i<0?null:m[s][k]?.[i];return x??null};
-const H=(k,t)=>data.m.map(m=>at(m,'hourly',k,t)),DD=(k,t)=>data.m.map(m=>at(m,'daily',k,t));
+const far=(i,t)=>i===2&&t.slice(0,10)>(dates()[6]||'9');
+const H=(k,t)=>data.m.map((m,i)=>far(i,t)?null:at(m,'hourly',k,t)),DD=(k,t)=>data.m.map((m,i)=>far(i,t)?null:at(m,'daily',k,t));
 const nowH=()=>new Date(Date.now()+good()[0].utc_offset_seconds*1e3).toISOString().slice(0,13)+':00';
 const dates=()=>good()[0].daily.time.filter(d=>d>=nowH().slice(0,10));
 const name=(d,i)=>i===0&&d===nowH().slice(0,10)?'Hoje':new Date(d+'T12:00:00Z').toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',timeZone:'UTC'}).replace('.','');
@@ -101,9 +102,9 @@ function draw(){btns($('places'),[...P.map(x=>x.n),P[2]?'Trocar cidade':'Outra c
  $('head').textContent='Próxima chuva provável: '+(dd===n.slice(0,10)?'hoje':dd===ds[1]?'amanhã':name(dd,9))+' por volta das '+ +s.slice(11,13)+'h ('+a.filter(x=>x>=.2).length+' de '+a.length+' modelos)'}
  else $('head').textContent='Sem chuva na maioria dos modelos nas próximas 48 horas';
  const c=conf(t0,0);$('conf').textContent='Confiança para hoje: '+c[0]+'. '+c[1][0].toUpperCase()+c[1].slice(1);
- $('days').replaceChildren(...ds.map((d,i)=>{const b=document.createElement('button'),rr=ok(DD(D[2],d)),x=conf(d,i);b.className='day';b.setAttribute('aria-pressed',d===(day||t0));
- b.innerHTML=`<span>${name(d,i)}</span><span>${mm(avg(rr))}<small>confiança ${x[0]}</small></span><span>${f(avg(DD(D[1],d)))}° / ${f(avg(DD(D[0],d)))}°</span><span>${f(avg(DD(D[4],d)))}<small>km/h raj.</small></span>`;
- b.onclick=()=>{day=d;pick=null;draw();$('ct').scrollIntoView({block:'start'})};return b}));
+ const li=ds.map((d,i)=>{const b=document.createElement('button'),rr=ok(DD(D[2],d)),x=conf(d,i);b.className='day';b.setAttribute('aria-pressed',d===(day||t0));
+ b.innerHTML=`<span>${name(d,i)}</span><span>${mm(avg(rr))}<small>${i<7?'confiança '+x[0]:rr.filter(y=>y>=1).length+' de '+rr.length+' com chuva'}</small></span><span>${f(avg(DD(D[1],d)))}° / ${f(avg(DD(D[0],d)))}°</span><span>${f(avg(DD(D[4],d)))}<small>km/h raj.</small></span>`;
+ b.onclick=()=>{day=d;pick=null;draw();$('ct').scrollIntoView({block:'start'})};return b});$('days').replaceChildren(...li.slice(0,7));const tr=li.slice(7).filter((b,i)=>ok(DD(D[0],ds[i+7])).length);$('trend').replaceChildren(...tr);$('tr').hidden=!tr.length;
  const d=day||t0,row=(nm,g)=>`<tr><th scope="row">${nm}</th><td>${mm(g(2))}</td><td>${f(g(1))}/${f(g(0))}°</td><td>${f(g(3))}</td><td>${f(g(4))}</td></tr>`;
  $('tt').textContent='O que cada modelo diz: '+name(d,ds.indexOf(d)).toLowerCase();
  $('tb').innerHTML=M.map((m,i)=>row(m[1],k=>DD(D[k],d)[i])).join('')+row('Média',k=>avg(DD(D[k],d)));chart()}
@@ -136,14 +137,14 @@ function chart(){const n=nowH(),all=good()[0].hourly.time,T=day?all.filter(t=>t.
  $('ch').onclick=e=>{pick=Math.max(0,Math.min(T.length-1,Math.floor((e.clientX-$('ch').getBoundingClientRect().left-l)/st)));chart()}}
 function wind(){const q=P[p],a=q.a.toFixed(3),o=q.o.toFixed(3);$('wf').src=`https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km%2Fh&zoom=8&overlay=${w}&product=${w==='radar'?'radar':'ecmwf'}&level=surface&lat=${a}&lon=${o}&marker=true`;$('wl').href=`https://www.windy.com/${a}/${o}?${a},${o},9`}
 async function one(m,q){const c=new AbortController(),t=setTimeout(()=>c.abort(),15e3);try{
- const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${q.a}&longitude=${q.o}&hourly=${V.map(x=>x[0])},cloud_cover,weather_code,is_day&daily=${D}&models=${m}&forecast_days=7&timezone=auto`,{signal:c.signal});if(!r.ok)throw 0;const j=await r.json();if(!j.hourly||!j.daily)throw 0;return j}catch{return null}finally{clearTimeout(t)}}
+ const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${q.a}&longitude=${q.o}&hourly=${V.map(x=>x[0])},cloud_cover,weather_code,is_day&daily=${D}&models=${m}&forecast_days=15&timezone=auto`,{signal:c.signal});if(!r.ok)throw 0;const j=await r.json();if(!j.hourly||!j.daily)throw 0;return j}catch{return null}finally{clearTimeout(t)}}
 const stat=(t,e)=>{$('st').textContent=t;$('st').className=e?'err':''},hhmm=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 async function fetchAll(){const id=++seq,q=P[p],key=ck(q);stat('Buscando os três modelos…');const m=await Promise.all(M.map(x=>one(x[0],q)));if(id!==seq)return;
  const miss=M.filter((x,i)=>!m[i]).map(x=>x[1]);
  if(miss.length===3){if(data)stat('Sem conexão com a fonte. Mostrando a previsão salva em '+hhmm(data.t)+'.',1);else{$('head').textContent='Não consegui buscar a previsão';stat('Verifique a internet e toque em Atualizar. Se abriu o arquivo numa pré-visualização, abra no navegador.',1)}return}
  data={t:Date.now(),m};if(!q.g)save(key,data);stat('Atualizado em '+hhmm(data.t)+(miss.length?'. Sem resposta de: '+miss.join(', ')+'.':', com os três modelos.'),miss.length);draw()}
 function go(i){p=i;day=pick=null;data=P[i].g?null:load(ck(P[i]));if(data&&!data.m?.some(Boolean))data=null;
- for(const x of['big','fr','ft','fw'])$(x).textContent='–';$('head').textContent='Buscando a previsão…';$('conf').textContent='';$('days').replaceChildren();$('tb').innerHTML='';$('ch').innerHTML='';$('read').textContent='';
+ for(const x of['big','fr','ft','fw'])$(x).textContent='–';$('head').textContent='Buscando a previsão…';$('conf').textContent='';$('days').replaceChildren();$('trend').replaceChildren();$('tr').hidden=true;$('tb').innerHTML='';$('ch').innerHTML='';$('read').textContent='';
  save('prev-local',P[i].g?0:i);draw();wind();fetchAll()}
 function gps(){const stat=(t)=>{$('cm').textContent=t};if(!navigator.geolocation)return stat('Este navegador não oferece localização.',1);stat('Obtendo sua localização…');navigator.geolocation.getCurrentPosition(g=>{setCity({n:'Meu local',g:1,a:+g.coords.latitude.toFixed(3),o:+g.coords.longitude.toFixed(3)})},()=>stat('O celular não liberou o GPS para este arquivo. Busque a cidade pelo nome.',1),{timeout:15e3})}
 $('re').onclick=fetchAll;new ResizeObserver(()=>{if(data&&good().length&&dates().length)chart()}).observe($('ch'));
