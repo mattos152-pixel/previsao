@@ -46,7 +46,7 @@ iframe{width:100%;height:400px;border:0;margin-top:12px;background:var(--soft)}
 .more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}#mo{margin-top:8px}
 input[type=datetime-local]{min-height:44px;font:inherit;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);color:var(--ink);display:block;margin:4px 0 8px}#rq{flex:1 1 180px;min-height:44px;font:inherit;border:1px solid var(--line);border-radius:22px;padding:0 16px;background:var(--bg);color:var(--ink)}#rf label{font-size:14px;color:var(--mut)}
 .lzd{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:0 10px;font-size:15px}.lzd span{padding:9px 0;border-bottom:1px solid var(--line)}.lzd .h{font-size:13px;color:var(--mut)}.ok{color:light-dark(#17703f,#5fd49a);font-weight:600}.mid{color:light-dark(#8a5a00,#f2c230);font-weight:600}.bad{color:light-dark(#a32012,#ffa698);font-weight:600}
-#rr button{display:block;width:100%;text-align:left;border-radius:10px;margin-bottom:6px}#rt svg{height:auto;max-height:260px;background:var(--soft);border-radius:12px}.rl{display:grid;grid-template-columns:auto auto 1fr auto;gap:0 10px;font-size:15px;margin-top:8px}.rl span{padding:8px 0;border-bottom:1px solid var(--line)}
+#rr button{display:block;width:100%;text-align:left;border-radius:10px;margin-bottom:6px}.rl{display:grid;grid-template-columns:auto auto 1fr auto;gap:0 10px;font-size:15px;margin-top:8px}.rl span{padding:8px 0;border-bottom:1px solid var(--line)}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cal .h{font-style:normal;text-align:center;font-size:13px;color:var(--mut)}.cal .c{all:unset;box-sizing:border-box;border-radius:8px;padding:8px 2px;text-align:center;min-height:44px;cursor:pointer}.cal .c span{display:block;font-size:15px;font-weight:600}.cal .c b{display:block;font-size:12px;font-weight:600}.cal .c.td,.cal .c.on{outline:3px solid var(--ink);outline-offset:-3px}.cal .c:focus-visible{outline:3px solid #f2c230}
 .r0,.cal .c.r0{background:light-dark(#17703f,#2f9e62);color:#fff}.r1,.cal .c.r1{background:light-dark(#bfe6cc,#1f4d33);color:var(--ink)}.r2,.cal .c.r2{background:light-dark(#f7e3a3,#4d4118);color:var(--ink)}.r3,.cal .c.r3{background:light-dark(#f6c9a5,#5a3420);color:var(--ink)}.r4,.cal .c.r4{background:light-dark(#e88d82,#7a2a22);color:light-dark(#2b0a06,#fff)}
 .key b.r0,.key b.r1,.key b.r2,.key b.r3,.key b.r4{height:12px}#cald{font-weight:600;margin:6px 0 0}
@@ -274,15 +274,18 @@ async function route(dest){const o=P[p],id=++rs,km=hav(o,dest),road=km*1.25,n=Ma
  drawMap(rows,col,lbl,id);names(rows,id,col,lbl)}
 // mapa de base (OpenStreetMap) carregado só quando um trajeto é pedido
 let LL=null,rmap=null,mks=[];
-const loadLeaflet=()=>LL||(LL=new Promise((ok,no)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.append(c);
- const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=()=>ok(window.L);s.onerror=()=>{LL=null;no()};document.head.append(s)}));
+const loadLeaflet=()=>LL||(LL=Promise.all([new Promise((ok,no)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';c.onload=ok;c.onerror=no;document.head.append(c)}),
+ new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=ok;s.onerror=no;document.head.append(s)})]).then(()=>window.L).catch(e=>{LL=null;throw e}));
 const pop=(x,k,lbl)=>`<b>${k+1}. ${x.near?esc(x.near):'Ponto '+(k+1)}</b><br>km ${f(x.km)} · ${x.h}<br>${lbl(x)}: ${mm(x.mm)}${x.pr==null?'':' · '+f(x.pr)+'%'}`;
 async function drawMap(rows,col,lbl,id){let L;try{L=await loadLeaflet()}catch{if(id===rs)$('rmap').innerHTML='<p class="note">Não consegui carregar o mapa. A lista abaixo continua valendo.</p>';return}
  if(id!==rs||!$('rmap'))return;if(rmap){rmap.remove();rmap=null}
- rmap=L.map('rmap',{scrollWheelZoom:false,zoomSnap:0.25});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:15,attribution:'© OpenStreetMap'}).addTo(rmap);
+ rmap=L.map('rmap',{scrollWheelZoom:false,zoomSnap:0.25});
+ let bad=0,ok=0,alt=null;const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:15,attribution:'© OpenStreetMap',referrerPolicy:'strict-origin-when-cross-origin'}).addTo(rmap);
+ osm.on('tileload',()=>ok++);osm.on('tileerror',()=>{if(++bad>=3&&!ok&&!alt){rmap.removeLayer(osm);alt=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',{maxZoom:15,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}).addTo(rmap)}});
  const ll=rows.map(x=>[x.a,x.o]);L.polyline(ll,{color:'#55645b',weight:3,dashArray:'6 6'}).addTo(rmap);
  mks=rows.map((x,k)=>L.circleMarker([x.a,x.o],{radius:11,color:'#fff',weight:2,fillColor:col(x),fillOpacity:1}).addTo(rmap).bindTooltip(String(k+1),{permanent:true,direction:'center',className:'mk'}).bindPopup(pop(x,k,lbl)));
- rmap.fitBounds(ll,{padding:[28,28]})}
+ const fit=()=>{if(!rmap)return;rmap.invalidateSize();rmap.fitBounds(ll,{padding:[28,28]})};fit();setTimeout(fit,300);setTimeout(fit,1200);
+ if(window.ResizeObserver){const ro=new ResizeObserver(()=>rmap&&rmap.invalidateSize());ro.observe($('rmap'))}}
 // nome do lugar perto de cada ponto (Nominatim/OSM: no máximo 1 pedido por segundo, com cache)
 async function names(rows,id,col,lbl){for(let k=1;k<rows.length-1;k++){if(id!==rs)return;const x=rows[k],key='lugar:'+x.a.toFixed(2)+','+x.o.toFixed(2);let n=load(key);
  if(!n){try{await sleep(1100);if(id!==rs)return;const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=pt-BR&lat=${x.a.toFixed(4)}&lon=${x.o.toFixed(4)}`);if(!r.ok)throw 0;const j=await r.json(),a=j.address||{};
