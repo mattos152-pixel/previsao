@@ -24,12 +24,13 @@ main button[aria-pressed=true]{background:var(--s1);color:#fff;border-color:rgb(
 #sky canvas{width:100%;height:100%;display:block;margin:0}
 @keyframes fl{0%,100%{transform:translateX(-4px)}50%{transform:translateX(6px)}}
 #art{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}#art svg{width:150px;height:118px;margin:0;flex:none}#art .nu{animation:fl 9s ease-in-out infinite}
-#big{margin:0!important}#cond{margin:0 0 4px;font-size:17px}
+#big{margin:0!important}.pc{margin:0 0 4px;font-size:17px}
 
 #big{font-size:68px;font-weight:300;line-height:1;margin:22px 0 6px}
-#head{font-size:20px;line-height:1.3;margin:0 0 14px}
+.ph{font-size:20px;line-height:1.3;margin:0 0 14px}
 .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 14px}.facts dt{font-size:14px;color:rgb(255 255 255/.88)}.facts dd{margin:0;font-size:19px;font-weight:600}
-#conf{margin:0;border-top:1px solid rgb(255 255 255/.4);padding-top:12px;font-size:15px}
+.pf{margin:0;border-top:1px solid rgb(255 255 255/.4);padding-top:12px;font-size:15px}
+.il{display:flex;gap:8px;align-items:flex-start}.il:has(span:empty){display:none}svg.ic{display:block;width:1.2em;height:1.2em;margin:.1em 0 0;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}svg.ic.s{width:16px;height:16px;margin:0}.facts dt{display:flex;align-items:center;gap:6px}
 #st{font-size:14px;color:var(--mut);margin:12px 0 0}.err{color:light-dark(#a32012,#ffa698)!important}
 .day{display:grid;grid-template-columns:62px 1fr 80px 66px;gap:6px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 4px;font-size:15px}
 main .day[aria-pressed=true]{background:var(--soft);color:var(--ink)}
@@ -59,9 +60,9 @@ footer,.note{font-size:14px;color:var(--mut)}a{color:inherit}.rad{display:grid;g
 </style></head><body>
 <header><div id="sky" aria-hidden="true"><canvas id="fx"></canvas></div><div class="top"><h1><svg viewBox="76 84 360 324" aria-hidden="true"><circle cx="256" cy="168" r="58" fill="#ffc933"/><path d="M128 318V166L256 286 384 166V318" fill="none" stroke="var(--s1)" stroke-width="76" stroke-linejoin="round" stroke-linecap="round"/><path d="M128 318V166L256 286 384 166V318" fill="none" stroke="#fff" stroke-width="48" stroke-linejoin="round" stroke-linecap="round"/><g stroke="#8fc4ff" stroke-width="22" stroke-linecap="round"><path d="M200 352l-14 36M263 352l-14 36M326 352l-14 36"/></g></svg><span>Previsão</span></h1><p id="pn" aria-live="polite"></p></div><div class="row" id="places"></div>
 <form id="cf" hidden><label for="cq">Nome da cidade</label><div class="row"><input id="cq" type="search" autocomplete="off" placeholder="Ex.: Presidente Prudente"><button>Buscar</button></div><p id="cm" role="status"></p><div id="cr"></div><button type="button" id="cg">Usar meu GPS</button></form>
-<div id="art"><p id="big">–</p><svg id="ic" viewBox="0 0 150 118" aria-hidden="true"></svg></div><p id="cond"></p><p id="head">Buscando a previsão…</p>
-<dl class="facts"><div><dt>Chuva até 0h</dt><dd id="fr">–</dd></div><div><dt>Mín. e máx.</dt><dd id="ft">–</dd></div><div><dt>Rajada hoje</dt><dd id="fw">–</dd></div></dl>
-<p id="conf"></p><div id="al" role="alert"></div></header>
+<div id="art"><p id="big">–</p><svg id="ic" viewBox="0 0 150 118" aria-hidden="true"></svg></div><p class="il pc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M12 12l6-6M19.07 4.93A10 10 0 1 0 22 12M16.24 7.76A6 6 0 1 0 18 12"/></svg><span id="cond"></span></p><p class="il ph"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 18 0zM12 12v6a2 2 0 0 0 4 0"/></svg><span id="head">Buscando a previsão…</span></p>
+<dl class="facts"><div><dt><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>Chuva até 0h</dt><dd id="fr">–</dd></div><div><dt><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg>Mín. e máx.</dt><dd id="ft">–</dd></div><div><dt><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h7"/></svg>Rajada hoje</dt><dd id="fw">–</dd></div></dl>
+<p class="il pf"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg><span id="conf"></span></p><div id="al" role="alert"></div></header>
 <main><p id="st" role="status"></p>
 <button id="re">Atualizar</button>
 <section id="inm"></section>
@@ -184,7 +185,7 @@ function sky(){let k='';if(data&&good().length){const n=nowH(),nx=new Date(Date.
  FX.k=k.split('-')[0];FX.n=k.endsWith('-n');if(data&&good().length){const n=nowH(),nx=new Date(Date.parse(n+':00Z')+36e5).toISOString().slice(0,16);FX.rain=radarFor()?[0,.3,2,6][radarFor().km===0?radarFor().lvl:0]:avg(H('precipitation',nx))||0;FX.wind=avg(H('wind_speed_10m',n))||0;FX.cl=avg(H('cloud_cover',n))??0}FX.set();
  const R=document.documentElement,t=TH[k]||['','#12402b','#12402b'],b=k.split('-')[0],nt=k.endsWith('-n');R.dataset.w=k;R.style.setProperty('--s1',t[1]);R.style.setProperty('--s2',t[2]);document.querySelector('meta[name=theme-color]').content=t[1];
  {const R0=radarFor(),W3=['','chuva','chuva forte','chuva muito forte'],ago=R0?Math.max(0,Math.round((Date.now()/1e3-R0.time)/60)):0;
- $('cond').textContent=R0?(R0.lvl&&R0.km===0?'Radar há '+ago+' min: '+W3[R0.lvl]+' sobre o local':R0.lvl&&R0.km<=15?'Radar há '+ago+' min: '+W3[R0.lvl]+' a cerca de '+R0.km+' km':'Radar há '+ago+' min: sem chuva por perto')+' · temperatura prevista':'Prevista para agora'+(t[0]?' · '+t[0].toLowerCase():'')}
+ $('cond').textContent=R0?(R0.lvl&&R0.km===0?'Radar há '+ago+' min: '+W3[R0.lvl]+' sobre o local':R0.lvl&&R0.km<=15?'Radar há '+ago+' min: '+W3[R0.lvl]+' a cerca de '+R0.km+' km':'Radar há '+ago+' min: sem chuva por perto'):'Prevista para agora'+(t[0]?' · '+t[0].toLowerCase():'')}
  const ast=(x,y,q)=>nt?`<path transform="translate(${x} ${y}) scale(${q/30})" d="M8-29A30 30 0 1 0 29 12 24 24 0 0 1 8-29Z" fill="#f4eecb"/>`:`<circle cx="${x}" cy="${y}" r="${q*1.4}" fill="#ffd54a" opacity=".25"/><circle cx="${x}" cy="${y}" r="${q}" fill="#ffd54a"/>`;
  const nu=(c,o=0)=>`<g class="nu" fill="${c}"><circle cx="48" cy="${62+o}" r="22"/><circle cx="76" cy="${48+o}" r="29"/><circle cx="106" cy="${63+o}" r="21"/><rect x="48" y="${58+o}" width="58" height="26"/></g>`,go=`<path d="M52 94l-6 16M78 94l-6 16M104 94l-6 16" stroke="#a9d3ff" stroke-width="6" stroke-linecap="round"/>`;
  $('ic').innerHTML={limpo:ast(84,58,34),parcial:ast(104,38,25)+nu(nt?'#c6d0de':'#fff',8),nublado:nu('#aab6bf',-8)+nu('#e4eaee',14),chuva:nu('#d3dde6',0)+go,tempestade:nu('#b9b7cf',0)+'<path d="M82 78L62 102H76L68 118 94 94H80L90 78Z" fill="#ffd54a"/>',neblina:nu('#dfe5e8',-8)+'<path d="M30 90H120M42 104H108" stroke="#dfe5e8" stroke-width="6" stroke-linecap="round"/>'}[b]||''}
