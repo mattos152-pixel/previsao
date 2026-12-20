@@ -70,7 +70,7 @@ footer,.note{font-size:14px;color:var(--mut)}a{color:inherit}.rad{display:grid;g
 <h2>Chuva no trajeto</h2><p class="note">Saindo do local escolhido no topo. Mostra a previsão em pontos da linha reta até o destino, na hora aproximada em que você passaria por eles.</p>
 <form id="rf"><label for="rq">Destino</label><div class="row"><input id="rq" type="search" autocomplete="off" placeholder="Ex.: Ourinhos"><button>Buscar</button></div>
 <label for="rs">Saída</label><input id="rs" type="datetime-local"></form><p id="rm" role="status"></p><div id="rr"></div><div id="rt"></div>
-<h2>Chuva por turno</h2><p class="note">Soma prevista em cada período e quantos modelos indicam chuva (1 mm ou mais).</p><div class="cards" id="tu"></div>
+<h2>Chuva por turno</h2><p class="note">Soma prevista em cada período, a chance de chover 1 mm ou mais e quantos dos 4 modelos indicam chuva.</p><div class="cards" id="tu"></div>
 <h3>Chuva que já caiu</h3><div class="cards" id="pa"></div><p class="note">Estimativa dos modelos para a região, não é medição. Para saber se o talhão está encharcado, o pluviômetro da usina vale mais.</p>
 <h2>Umidade, vento e fogo</h2><div class="cards" id="fo"></div>
 <h2>Pluviômetro: qual modelo acerta aqui</h2><p class="note">Anote a chuva medida no pluviômetro. O app compara com o que cada modelo previu na véspera e mostra quem erra menos neste local. Com umas 2 semanas de anotações já dá para confiar no resultado.</p>
@@ -79,14 +79,14 @@ footer,.note{font-size:14px;color:var(--mut)}a{color:inherit}.rad{display:grid;g
 <details class="more"><summary>Mais do IPMet</summary><div class="row"><a class="lk" target="_blank" rel="noopener" href="https://www.ipmetradar.com.br/2radarGis.php">Radar PPI GIS</a><a class="lk" target="_blank" rel="noopener" href="https://www.ipmetradar.com.br/cgi-bin/intMob.cgi">Radar Cidades</a><a class="lk" target="_blank" rel="noopener" href="https://www.ipmetradar.com.br/2imagemRadar.php">Imagem de Radar</a><a class="lk" target="_blank" rel="noopener" href="https://www.ipmetradar.com.br/2prevcid.php">Previsão por cidade</a><a class="lk" target="_blank" rel="noopener" href="https://www.ipmetradar.com.br/2tempo.php">Boletim do tempo</a><a class="lk" target="_blank" rel="noopener" href="https://www.ipmetradar.com.br/2push/2push.php">Alertas da cidade</a></div></details>
 <h2>Próximos 7 dias</h2><p class="note">Toque em um dia para ver as horas e a comparação.</p><div id="days"></div><section id="tr" hidden><h3>Tendência: 8º ao 15º dia</h3><p class="note">Nem todos os modelos chegam até aqui. Serve para ter uma ideia, não para marcar serviço.</p><div id="trend"></div></section>
 <h2 id="tt">O que cada modelo diz</h2><table><thead><tr><th>Modelo</th><th>Chuva</th><th>Mín./máx.</th><th>Vento</th><th>Rajada</th></tr></thead><tbody id="tb"></tbody></table>
-<footer><p>Confiança: alta quando os quatro modelos concordam sobre chuva e temperatura; cai quando divergem, quando falta um modelo e a partir do 5º dia. Do 8º ao 15º dia é só tendência, sem nota de confiança. É uma regra simples deste app, não uma probabilidade oficial.</p><p>Para raios, vendaval ou trabalho de risco, siga os avisos do INMET, da Defesa Civil e da segurança da usina.</p><p>Dados: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), com ECMWF, NOAA e DWD. Valores combinados por este app.</p></footer></main>
+<footer><p>Chance de chuva: parte dos cenários das previsões por conjunto do ECMWF (51) e do GFS (31) que juntam 1 mm ou mais no período. 60% quer dizer que, em dias parecidos, chove em cerca de 6 de cada 10. Em pancadas de verão a chuva cai em manchas: pode chover forte a poucos quilômetros e nada no seu ponto.</p><p>Confiança: alta quando os quatro modelos concordam sobre chuva e temperatura; cai quando divergem, quando falta um modelo e a partir do 5º dia. Do 8º ao 15º dia é só tendência, sem nota de confiança. É uma regra simples deste app, não uma probabilidade oficial.</p><p>Para raios, vendaval ou trabalho de risco, siga os avisos do INMET, da Defesa Civil e da segurança da usina.</p><p>Dados: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), com ECMWF, NOAA e DWD. Valores combinados por este app.</p></footer></main>
 <script>{
 const $=i=>document.getElementById(i),M=[['ecmwf_ifs025','ECMWF'],['gfs_seamless','GFS'],['icon_seamless','ICON'],['gem_seamless','GEM']];
 const P=[{n:'Usina Cocal',u:'Narandiba, SP',a:-22.5309,o:-51.5091},{n:'Tarumã',u:'São Paulo',a:-22.7467,o:-50.5772}];
 const V=[['precipitation','Chuva','mm',1],['temperature_2m','Temperatura','°C',0],['wind_speed_10m','Vento','km/h',0],['wind_gusts_10m','Rajada','km/h',0]];
 const D=['temperature_2m_max','temperature_2m_min','precipitation_sum','wind_speed_10m_max','wind_gusts_10m_max'];
-const W=[['rain','Chuva'],['wind','Vento'],['radar','Radar']];
-let p=0,v=0,day=null,data=null,seq=0,w='rain',pick=null;
+const W=[['radar','Radar'],['rain','Chuva'],['wind','Vento']];
+let p=0,v=0,day=null,data=null,seq=0,w='radar',pick=null;
 const ok=a=>a.filter(x=>typeof x==='number'&&isFinite(x)),avg=a=>{a=ok(a);return a.length?a.reduce((s,x)=>s+x,0)/a.length:null};
 const f=(x,d=0)=>x==null?'–':x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const mm=x=>x==null?'–':f(x,x<10?1:0)+' mm';
@@ -115,13 +115,15 @@ function draw(){btns($('places'),[...P.map(x=>x.n),P[2]?'Trocar cidade':'Outra c
  $('big').textContent=f(avg(H('temperature_2m',n)))+'°';
  const tom=ds[1]||'',hs=good()[0].hourly.time,rest=hs.filter(t=>t>n&&(t.slice(0,10)===t0||t===tom+'T00:00'));$('fr').textContent=mm(rest.reduce((s,t)=>s+(avg(H('precipitation',t))||0),0));$('ft').textContent=f(avg(DD(D[1],t0)))+'° / '+f(avg(DD(D[0],t0)))+'°';$('fw').textContent=f(avg(DD(D[4],t0)))+' km/h';
  const T=good()[0].hourly.time.filter(t=>t>n).slice(0,48);// chuva da API = soma da hora anterior
- const nx=T.find(t=>{const a=ok(H('precipitation',t));return a.length&&a.filter(x=>x>=.2).length*2>a.length});
- if(nx){const s=new Date(Date.parse(nx+':00Z')-36e5).toISOString(),a=ok(H('precipitation',nx)),dd=s.slice(0,10);
- $('head').textContent='Próxima chuva provável: '+(dd===n.slice(0,10)?'hoje':dd===ds[1]?'amanhã':name(dd,9))+' por volta das '+ +s.slice(11,13)+'h ('+a.filter(x=>x>=.2).length+' de '+a.length+' modelos)'}
- else $('head').textContent='Sem chuva na maioria dos modelos nas próximas 48 horas';
+ const when=t=>{const s=new Date(Date.parse(t+':00Z')-36e5).toISOString(),dd=s.slice(0,10);return(dd===n.slice(0,10)?'hoje':dd===ds[1]?'amanhã':name(dd,9))+' por volta das '+ +s.slice(11,13)+'h'};
+ const all=good()[0].hourly.time,i0=all.indexOf(T[0]),win=k=>all.slice(i0+k,i0+k+3);
+ if(data.e){const cs=T.map((t,k)=>chance(win(k))),k1=cs.findIndex(x=>x>=.5),k2=cs.findIndex(x=>x>=.3);
+  $('head').textContent=k1>=0?'Próxima chuva provável: '+when(T[k1])+' (chance de '+pc(cs[k1])+')':k2>=0?'Chuva possível '+when(T[k2])+' (chance de '+pc(cs[k2])+')':'Chuva pouco provável nas próximas 48 horas'}
+ else{const nx=T.find(t=>maj(H('precipitation',t),x=>x>=.5));const a=nx?ok(H('precipitation',nx)):[];
+  $('head').textContent=nx?'Próxima chuva provável: '+when(nx)+' ('+a.filter(x=>x>=.5).length+' de '+a.length+' modelos)':'Sem chuva na maioria dos modelos nas próximas 48 horas'}
  const c=conf(t0,0);$('conf').textContent='Confiança para hoje: '+c[0]+'. '+c[1][0].toUpperCase()+c[1].slice(1);
  const li=ds.map((d,i)=>{const b=document.createElement('button'),rr=ok(DD(D[2],d)),x=conf(d,i);b.className='day';b.setAttribute('aria-pressed',d===(day||t0));
- b.innerHTML=`<span>${name(d,i)}</span><span>${mm(avg(rr))}<small>${i<7?'confiança '+x[0]:rr.filter(y=>y>=1).length+' de '+rr.length+' com chuva'}</small></span><span>${f(avg(DD(D[1],d)))}° / ${f(avg(DD(D[0],d)))}°</span><span>${f(avg(DD(D[4],d)))}<small>km/h raj.</small></span>`;
+ b.innerHTML=`<span>${name(d,i)}</span><span>${mm(avg(rr))}<small>${(()=>{const c=chance(good()[0].hourly.time.filter(t=>{const z=new Date(Date.parse(t+':00Z')-36e5).toISOString().slice(0,10);return z===d}));return(c==null?'':'chance '+pc(c)+' · ')+(i<7?'confiança '+x[0]:rr.filter(y=>y>=1).length+' de '+rr.length+' com chuva')})()}</small></span><span>${f(avg(DD(D[1],d)))}° / ${f(avg(DD(D[0],d)))}°</span><span>${f(avg(DD(D[4],d)))}<small>km/h raj.</small></span>`;
  b.onclick=()=>{day=d;pick=null;draw();$('ct').scrollIntoView({block:'start'})};return b});$('days').replaceChildren(...li.slice(0,7));const tr=li.slice(7).filter((b,i)=>ok(DD(D[0],ds[i+7])).length);$('trend').replaceChildren(...tr);$('tr').hidden=!tr.length;
  const d=day||t0,row=(nm,g)=>`<tr><th scope="row">${nm}</th><td>${mm(g(2))}</td><td>${f(g(1))}/${f(g(0))}°</td><td>${f(g(3))}</td><td>${f(g(4))}</td></tr>`;
  $('tt').textContent='O que cada modelo diz: '+name(d,ds.indexOf(d)).toLowerCase();
@@ -157,7 +159,7 @@ const FX={k:'',n:false,rain:0,wind:0,cl:0,set(){}};
  FX.set=()=>{if(!W)size();else build();run()};
  new ResizeObserver(()=>{size();if(!raf)frame(16)}).observe(c);document.addEventListener('visibilitychange',run);still.addEventListener?.('change',run);}
 function sky(){let k='';if(data&&good().length){const n=nowH(),nx=new Date(Date.parse(n+':00Z')+36e5).toISOString().slice(0,16),cod=H('weather_code',nx),cl=avg(H('cloud_cover',n)),d=ok(H('is_day',n)),h=+n.slice(11,13),dia=d.length?d[0]===1:h>=6&&h<18;
- if(maj(cod,x=>x>=95))k='tempestade';else if(maj(H('precipitation',nx),x=>x>=.2))k='chuva';else if(maj(H('weather_code',n),x=>x===45||x===48))k='neblina';else if(cl!=null)k=cl<30?'limpo':cl<75?'parcial':'nublado';
+ if(maj(cod,x=>x>=95))k='tempestade';else if(maj(H('precipitation',nx),x=>x>=.5))k='chuva';else if(maj(H('weather_code',n),x=>x===45||x===48))k='neblina';else if(cl!=null)k=cl<30?'limpo':cl<75?'parcial':'nublado';
  if(k&&!dia)k+='-n'}
  FX.k=k.split('-')[0];FX.n=k.endsWith('-n');if(data&&good().length){const n=nowH(),nx=new Date(Date.parse(n+':00Z')+36e5).toISOString().slice(0,16);FX.rain=avg(H('precipitation',nx))||0;FX.wind=avg(H('wind_speed_10m',n))||0;FX.cl=avg(H('cloud_cover',n))??0}FX.set();
  const R=document.documentElement,t=TH[k]||['','#12402b','#12402b'],b=k.split('-')[0],nt=k.endsWith('-n');R.dataset.w=k;R.style.setProperty('--s1',t[1]);R.style.setProperty('--s2',t[2]);document.querySelector('meta[name=theme-color]').content=t[1];
@@ -173,7 +175,7 @@ function field(){const n=nowH(),all=good()[0].hourly.time,ds=dates(),i0=all.inde
  // turnos: madrugada 0-6, manhã 6-12, tarde 12-18, noite 18-24
  const TN=['Madrugada','Manhã','Tarde','Noite'],out=[];let q=Math.floor(hr(n)/6),d=n.slice(0,10);
  for(let k=0;k<4;k++){const ts=all.filter(t=>{const tt=new Date(Date.parse(t+':00Z')-36e5).toISOString();return t>n&&tt.slice(0,10)===d&&Math.floor(+tt.slice(11,13)/6)===q});
-  const sm=sums(ts),okm=ok(sm),wet=okm.filter(x=>x>=1).length;out.push({html:card(TN[q]+' · '+(d===ds[0]?'hoje':d===ds[1]?'amanhã':name(d,9)),mm(avg(sm)),okm.length?wet+' de '+okm.length+' modelos':'sem dados',okm.length&&wet*2>okm.length)});
+  const sm=sums(ts),okm=ok(sm),wet=okm.filter(x=>x>=1).length;out.push({html:card(TN[q]+' · '+(d===ds[0]?'hoje':d===ds[1]?'amanhã':name(d,9)),mm(avg(sm)),(()=>{const c=chance(ts);return(c==null?'':'chance '+pc(c)+' · ')+(okm.length?wet+' de '+okm.length+' modelos':'sem dados')})(),chance(ts)!=null?chance(ts)>=.5:okm.length&&wet*2>okm.length)});
   if(++q===4){q=0;d=nextDay(d)}}
  $('tu').innerHTML=out.map(o=>o.html).join('');
  const past=h=>{const ts=all.slice(Math.max(0,i0-h+1),i0+1);return avg(sums(ts))};
@@ -315,10 +317,19 @@ function wind(){const q=P[p],a=q.a.toFixed(3),o=q.o.toFixed(3);$('wf').src=`http
 async function one(m,q){const c=new AbortController(),t=setTimeout(()=>c.abort(),15e3);try{
  const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${q.a}&longitude=${q.o}&hourly=${V.map(x=>x[0])},cloud_cover,weather_code,is_day,relative_humidity_2m&past_days=3&daily=${D}&models=${m}&forecast_days=15&timezone=auto`,{signal:c.signal});if(!r.ok)throw 0;const j=await r.json();if(!j.hourly||!j.daily)throw 0;return j}catch{return null}finally{clearTimeout(t)}}
 const stat=(t,e)=>{$('st').textContent=t;$('st').className=e?'err':''},hhmm=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-async function fetchAll(){const id=++seq,q=P[p],key=ck(q);stat('Buscando os quatro modelos…');const m=await Promise.all(M.map(x=>one(x[0],q)));if(id!==seq)return;
+async function ens1(m,q){const c=new AbortController(),t=setTimeout(()=>c.abort(),2e4);try{
+ const r=await fetch(`https://ensemble-api.open-meteo.com/v1/ensemble?latitude=${q.a}&longitude=${q.o}&hourly=precipitation&models=${m}&forecast_days=7&timezone=auto`,{signal:c.signal});if(!r.ok)throw 0;const j=await r.json(),h=j.hourly;
+ if(!h?.time)throw 0;const mem=Object.keys(h).filter(k=>k.startsWith('precipitation')).map(k=>h[k].map(x=>x==null?null:Math.round(x*10)/10));if(mem.length<5)throw 0;return{time:h.time,mem}}catch{return null}finally{clearTimeout(t)}}
+async function ensAll(q){const L=(await Promise.all(['ecmwf_ifs025','gfs025'].map(m=>ens1(m,q)))).filter(Boolean);if(!L.length)return null;
+ const time=L[0].time,idx=L.map(e=>new Map(e.time.map((t,i)=>[t,i])));return{time,mem:L.flatMap((e,k)=>e.mem.map(a=>time.map(t=>{const i=idx[k].get(t);return i==null?null:a[i]})))}}
+// chance (0 a 1) de juntar 1 mm ou mais nas horas dadas
+const chance=(ts,thr=1)=>{const e=data?.e;if(!e)return null;const ix=ts.map(t=>e.time.indexOf(t)).filter(i=>i>=0);if(!ix.length)return null;let n=0,y=0;
+ for(const a of e.mem){let s=0,has=false;for(const i of ix)if(a[i]!=null){s+=a[i];has=true}if(has){n++;if(s>=thr)y++}}return n?y/n:null};
+const pc=x=>x==null?'':Math.round(x*100)+'%';
+async function fetchAll(){const id=++seq,q=P[p],key=ck(q);stat('Buscando os quatro modelos…');const[m,e]=await Promise.all([Promise.all(M.map(x=>one(x[0],q))),ensAll(q)]);if(id!==seq)return;
  const miss=M.filter((x,i)=>!m[i]).map(x=>x[1]);
  if(miss.length===M.length){if(data)stat('Sem conexão com a fonte. Mostrando a previsão salva em '+hhmm(data.t)+'.',1);else{$('head').textContent='Não consegui buscar a previsão';stat('Verifique a internet e toque em Atualizar. Se abriu o arquivo numa pré-visualização, abra no navegador.',1)}return}
- data={t:Date.now(),m};save(key,data);snap();stat('Atualizado em '+hhmm(data.t)+(miss.length?'. Sem resposta de: '+miss.join(', ')+'.':', com os quatro modelos.'),miss.length);draw()}
+ data={t:Date.now(),m,e:e||(data&&data.e&&Date.now()-data.t<6*36e5?data.e:null)};save(key,data);snap();stat('Atualizado em '+hhmm(data.t)+(miss.length?'. Sem resposta de: '+miss.join(', ')+'.':', com os quatro modelos.'),miss.length);draw()}
 function go(i){p=i;{const e=$('pn'),q=P[i];e.textContent=q.n;if(q.u){const m=document.createElement('small');m.textContent=q.u;e.append(m)}}day=pick=null;data=load(ck(P[i]));if(data&&!data.m?.some(Boolean))data=null;
  for(const x of['big','fr','ft','fw'])$(x).textContent='–';$('head').textContent='Buscando a previsão…';$('conf').textContent='';$('days').replaceChildren();$('trend').replaceChildren();$('tr').hidden=true;$('tb').innerHTML='';$('ch').innerHTML='';for(const x of['tu','pa','fo','al','rt','rr','pt'])$(x).innerHTML='';$('pr').textContent='';$('read').textContent='';
  save('prev-local',i);draw();wind();fetchAll();inmet()}
