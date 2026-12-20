@@ -119,9 +119,10 @@ function draw(){btns($('places'),[...P.map(x=>x.n),P[2]?'Trocar cidade':'Outra c
  const when=t=>{const s=new Date(Date.parse(t+':00Z')-36e5).toISOString(),dd=s.slice(0,10);return(dd===n.slice(0,10)?'hoje':dd===ds[1]?'amanhã':name(dd,9))+' por volta das '+ +s.slice(11,13)+'h'};
  const all=good()[0].hourly.time,i0=all.indexOf(T[0]),win=k=>all.slice(i0+k,i0+k+3);
  if(data.e){const cs=T.map((t,k)=>chance(win(k))),k1=cs.findIndex(x=>x>=.5),k2=cs.findIndex(x=>x>=.3);
-  $('head').textContent=k1>=0?'Próxima chuva provável: '+when(T[k1])+' (chance de '+pc(cs[k1])+')':k2>=0?'Chuva possível '+when(T[k2])+' (chance de '+pc(cs[k2])+')':'Chuva pouco provável nas próximas 48 horas'}
+  const at=k=>k===0?'nas próximas 3 horas':when(T[k]);
+  $('head').textContent=k1>=0?(k1===0?'Chuva provável ':'Próxima chuva provável: ')+at(k1)+' (chance de '+pc(cs[k1])+')':k2>=0?'Chuva possível '+at(k2)+' (chance de '+pc(cs[k2])+')':'Chuva pouco provável nas próximas 48 horas'}
  else{const nx=T.find(t=>maj(H('precipitation',t),x=>x>=.5));const a=nx?ok(H('precipitation',nx)):[];
-  $('head').textContent=nx?'Próxima chuva provável: '+when(nx)+' ('+a.filter(x=>x>=.5).length+' de '+a.length+' modelos)':'Sem chuva na maioria dos modelos nas próximas 48 horas'}
+  $('head').textContent=nx?(nx===T[0]?'Chuva provável nas próximas horas':'Próxima chuva provável: '+when(nx))+' ('+a.filter(x=>x>=.5).length+' de '+a.length+' modelos)':'Sem chuva na maioria dos modelos nas próximas 48 horas'}
  const c=conf(t0,0);$('conf').textContent='Confiança para hoje: '+c[0]+'. '+c[1][0].toUpperCase()+c[1].slice(1);
  const li=ds.map((d,i)=>{const b=document.createElement('button'),rr=ok(DD(D[2],d)),x=conf(d,i);b.className='day';b.setAttribute('aria-pressed',d===(day||t0));
  b.innerHTML=`<span>${name(d,i)}</span><span>${mm(avg(rr))}<small>${(()=>{const c=chance(good()[0].hourly.time.filter(t=>{const z=new Date(Date.parse(t+':00Z')-36e5).toISOString().slice(0,10);return z===d}));return(c==null?'':'chance '+pc(c)+' · ')+(i<7?'confiança '+x[0]:rr.filter(y=>y>=1).length+' de '+rr.length+' com chuva')})()}</small></span><span>${f(avg(DD(D[1],d)))}° / ${f(avg(DD(D[0],d)))}°</span><span>${f(avg(DD(D[4],d)))}<small>km/h raj.</small></span>`;
@@ -336,6 +337,7 @@ function go(i){p=i;{const e=$('pn'),q=P[i];e.textContent=q.n;if(q.u){const m=doc
  save('prev-local',i);draw();wind();fetchAll();inmet()}
 function gps(){const stat=(t)=>{$('cm').textContent=t};if(!navigator.geolocation)return stat('Este navegador não oferece localização.',1);stat('Obtendo sua localização…');navigator.geolocation.getCurrentPosition(g=>{setCity({n:'Meu local',g:1,a:+g.coords.latitude.toFixed(3),o:+g.coords.longitude.toFixed(3)})},()=>stat('O celular não liberou o GPS para este arquivo. Busque a cidade pelo nome.',1),{timeout:15e3})}
 $('wcap').addEventListener('pointerdown',()=>{$('wpin').classList.add('off');$('wcap').classList.add('off')});
+setInterval(()=>{if(document.hidden||!data)return;if(Date.now()-data.t>18e5){fetchAll();inmet()}else draw()},3e5);
 $('re').onclick=()=>{fetchAll();inmet(true)};const mc=()=>{const all=sel.size===M.length;$('mc').replaceChildren(...[...M.map((m,j)=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<i style="display:inline-block;width:12px;height:12px;border-radius:6px;background:var(--m${j});margin-right:6px"></i>`;b.append(m[1]);b.setAttribute('aria-pressed',sel.has(j));b.onclick=()=>{sel.has(j)?sel.delete(j):sel.add(j);save('prev-modelos',[...sel]);mc();if(data)chart()};return b}),Object.assign(document.createElement('button'),{type:'button',textContent:all?'Só a média':'Todos',onclick:()=>{sel=new Set(all?[]:M.map((m,j)=>j));save('prev-modelos',[...sel]);mc();if(data)chart()}})])};mc();new ResizeObserver(()=>{if(data&&good().length&&dates().length)chart()}).observe($('ch'));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&data&&Date.now()-data.t>18e5){fetchAll();inmet()}});
 function setCity(c){const o=P[2];if(o)try{localStorage.removeItem(ck(o))}catch{}P[2]=c;save('prev-cidade',c);$('cf').hidden=true;$('cq').value='';$('cr').replaceChildren();$('cm').textContent='';go(2)}
