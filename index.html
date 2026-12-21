@@ -23,7 +23,7 @@ main button[aria-pressed=true]{background:var(--s1);color:#fff;border-color:rgb(
 #sky{position:absolute;inset:0;pointer-events:none}
 #sky canvas{width:100%;height:100%;display:block;margin:0}
 @keyframes fl{0%,100%{transform:translateX(-4px)}50%{transform:translateX(6px)}}
-#art{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}#art svg{width:150px;height:118px;margin:0;flex:none}#art .nu{animation:fl 9s ease-in-out infinite}
+#art{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}#art svg{width:112px;height:112px;margin:0;flex:none}#art .nu{animation:fl 9s ease-in-out infinite}
 #big{margin:0!important}.pc{margin:0 0 14px;font-size:15px;opacity:.92}
 
 #big{font-size:68px;font-weight:300;line-height:1;margin:22px 0 6px}
@@ -32,11 +32,11 @@ main button[aria-pressed=true]{background:var(--s1);color:#fff;border-color:rgb(
 .pf{margin:0;border-top:1px solid rgb(255 255 255/.4);padding-top:12px;font-size:15px}
 .il{display:flex;gap:8px;align-items:flex-start}.il:has(span:empty){display:none}svg.ic{display:block;width:1.2em;height:1.2em;margin:.1em 0 0;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}svg.ic.s{width:16px;height:16px;margin:0}.facts dt{display:flex;align-items:center;gap:6px}.facts dd small{font-size:14px;font-weight:400;opacity:.85}
 #st{font-size:14px;color:var(--mut);margin:12px 0 0}.err{color:light-dark(#a32012,#ffa698)!important}
-.day{display:grid;grid-template-columns:62px 1fr 80px 66px;gap:6px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 4px;font-size:15px}
+.day{display:grid;grid-template-columns:104px 1fr 72px 56px;gap:6px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 4px;font-size:15px}
 main .day[aria-pressed=true]{background:var(--soft);color:var(--ink)}
 .day small{display:block;color:var(--mut);font-size:13px;font-weight:400}
 .day span:nth-child(n+3){text-align:right}
-svg{display:block;width:100%;height:230px;touch-action:pan-y;margin-top:8px}svg text{font-size:13px;fill:var(--mut)}
+svg{display:block;width:100%;height:230px;touch-action:pan-y;margin-top:8px}.dn{display:flex;align-items:center;gap:6px}svg.wi{width:40px;height:40px;margin:0;flex:none;display:block}svg text{font-size:13px;fill:var(--mut)}
 .key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin:4px 0}.key b{display:inline-block;width:14px;height:4px;margin-right:5px;vertical-align:middle}
 #read{font-size:15px;min-height:48px;margin:6px 0 0}
 table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:right;padding:9px 4px;border-bottom:1px solid var(--line)}th:first-child{text-align:left}thead th{font-weight:400;color:var(--mut);font-size:13px}tr:last-child{font-weight:700}
@@ -133,7 +133,7 @@ function draw(){btns($('places'),[...P.map(x=>x.n),P[2]?'Trocar cidade':'Outra c
  const rest0=good()[0].hourly.time.filter(t=>t>n&&(t.slice(0,10)===t0||t===(ds[1]||'')+'T00:00')),rm=rest0.length>2?ok(sums(rest0)):null,c=conf(t0,0,rm&&rm.length>1?rm:null);
  $('conf').textContent=(rm&&rm.length>1?'Confiança até 0h: ':'Confiança para hoje: ')+c[0]+'. '+c[1][0].toUpperCase()+c[1].slice(1);
  const li=ds.map((d,i)=>{const b=document.createElement('button'),rr=ok(DD(D[2],d)),x=conf(d,i);b.className='day';b.setAttribute('aria-pressed',d===(day||t0));
- b.innerHTML=`<span>${name(d,i)}</span><span>${mm(avg(rr))}<small>${(()=>{const c=chance(good()[0].hourly.time.filter(t=>{const z=new Date(Date.parse(t+':00Z')-36e5).toISOString().slice(0,10);return z===d}));return(c==null?'':'chance '+pc(c)+' · ')+(i<7?'confiança '+x[0]:rr.filter(y=>y>=1).length+' de '+rr.length+' com chuva')})()}</small></span><span>${f(avg(DD(D[1],d)))}° / ${f(avg(DD(D[0],d)))}°</span><span>${f(avg(DD(D[4],d)))}<small>km/h raj.</small></span>`;
+ b.innerHTML=`<span class="dn">${wSvg(dayKind(d),false,(avg(rr)||0)<5?1:(avg(rr)||0)<20?2:3,true)}${name(d,i)}</span><span>${mm(avg(rr))}<small>${(()=>{const c=chance(good()[0].hourly.time.filter(t=>{const z=new Date(Date.parse(t+':00Z')-36e5).toISOString().slice(0,10);return z===d}));return(c==null?'':'chance '+pc(c)+' · ')+(i<7?'confiança '+x[0]:rr.filter(y=>y>=1).length+' de '+rr.length+' com chuva')})()}</small></span><span>${f(avg(DD(D[1],d)))}° / ${f(avg(DD(D[0],d)))}°</span><span>${f(avg(DD(D[4],d)))}<small>km/h raj.</small></span>`;
  b.onclick=()=>{day=d;pick=null;draw();$('ct').scrollIntoView({block:'start'})};return b});$('days').replaceChildren(...li.slice(0,7));const tr=li.slice(7).filter((b,i)=>ok(DD(D[0],ds[i+7])).length);$('trend').replaceChildren(...tr);$('tr').hidden=!tr.length;
  const d=day||t0,row=(nm,g)=>`<tr><th scope="row">${nm}</th><td>${mm(g(2))}</td><td>${f(g(1))}/${f(g(0))}°</td><td>${f(g(3))}</td><td>${f(g(4))}</td></tr>`;
  $('tt').textContent='O que cada modelo diz: '+name(d,ds.indexOf(d)).toLowerCase();
@@ -185,6 +185,21 @@ async function radar(){const id=++radSeq,q=P[p];try{
  const loc=cnt[3]>=3?3:cnt[2]>=3?2:cnt[1]>=3?1:0,best=loc?{lvl:loc,km:0}:{lvl:near.lvl,km:Math.max(3,Math.round(near.km))};
  if(id!==radSeq)return;RAD={key:q.a+','+q.o,time:f.time,...best}}catch{if(id===radSeq)RAD=null}
  if(id===radSeq&&data)draw()}
+// ícones do tempo, chapados: sol laranja, nuvem branca, gotas azuis, raio amarelo, lua verde-água (desenho próprio, 64x64)
+const CL='M18 48a10 10 0 0 1-1-19.9A15 15 0 0 1 45.5 25 11.5 11.5 0 0 1 46 48z';
+const wCloud=(c,dx=0,dy=0,sh)=>(sh?`<path d="${CL}" transform="translate(${dx+1.5} ${dy+1.5})" fill="${sh}"/>`:'')+`<path d="${CL}" transform="translate(${dx} ${dy})" fill="${c}"/>`;
+const wSun=(x,y,r)=>`<g stroke="#FFA726" stroke-width="${r/3.4}" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>{const t=a*Math.PI/180;return`<path d="M${(x+Math.cos(t)*r*1.45).toFixed(1)} ${(y+Math.sin(t)*r*1.45).toFixed(1)}L${(x+Math.cos(t)*r*1.85).toFixed(1)} ${(y+Math.sin(t)*r*1.85).toFixed(1)}"/>`}).join('')}</g><circle cx="${x}" cy="${y}" r="${r}" fill="#FFA726"/>`;
+const wMoon=(x,y,r)=>`<path d="M${x+r*.35} ${y-r}a${r} ${r} 0 1 0 ${r*.65} ${r*1.55}a${r*.8} ${r*.8} 0 0 1-${r*.65}-${r*1.55}z" fill="#4DD0C4"/>`;
+const wDrop=(x,y)=>`<path d="M${x} ${y}c-2.4 3.4-3.4 5.1-3.4 6.5a3.4 3.4 0 0 0 6.8 0c0-1.4-1-3.1-3.4-6.5z" fill="#4FC3F7"/>`;
+function wIcon(k,night,lvl=2,light){const sh=light?'#B9C7D4':null,W=light?'#FFFFFF':'#F4F7FA',up=-7;
+ if(k==='limpo')return night?wMoon(28,30,16):wSun(32,32,12);
+ if(k==='parcial')return(night?wMoon(42,18,10):wSun(42,20,8))+wCloud(W,-4,6,sh);
+ if(k==='nublado')return wCloud('#9EADB8',8,-6)+wCloud(W,-4,4,sh);
+ if(k==='neblina')return wCloud(W,0,up,sh)+'<g stroke="#B0BEC5" stroke-width="3.5" stroke-linecap="round"><path d="M12 48H52M18 56H46"/></g>';
+ if(k==='tempestade')return wCloud(W,0,up,sh)+'<path d="M33 41l-8 11h6l-4 10 12-13h-6l5-8z" fill="#FFCA28"/>'+wDrop(18,45)+wDrop(47,45);
+ if(k==='chuva')return wCloud(W,0,up,sh)+(lvl>=3?'<g stroke="#4FC3F7" stroke-width="3.5" stroke-linecap="round"><path d="M22 46l-4 10M33 46l-4 10M44 46l-4 10"/></g>':lvl>=2?wDrop(20,45)+wDrop(32,49)+wDrop(44,45):wDrop(25,46)+wDrop(39,46));
+ return''}
+const wSvg=(k,night,lvl,light,cls='wi')=>`<svg class="${cls}" viewBox="0 0 64 64" aria-hidden="true">${wIcon(k,night,lvl,light)}</svg>`;
 function sky(){let k='';if(data&&good().length){const n=nowH(),nx=new Date(Date.parse(n+':00Z')+36e5).toISOString().slice(0,16),cod=H('weather_code',nx),cl=avg(H('cloud_cover',n)),d=ok(H('is_day',n)),h=+n.slice(11,13),dia=d.length?d[0]===1:h>=6&&h<18;
  if(maj(cod,x=>x>=95))k='tempestade';else if(maj(H('precipitation',nx),x=>x>=.5))k='chuva';else if(maj(H('weather_code',n),x=>x===45||x===48))k='neblina';else if(cl!=null)k=cl<30?'limpo':cl<75?'parcial':'nublado';
  const R0=radarFor();if(R0){if(R0.lvl>=3&&R0.km===0)k='tempestade';else if(R0.lvl>=1&&R0.km===0)k='chuva';else if(R0.lvl>=1&&R0.km<=15)k='nublado';else if(k==='chuva'||k==='tempestade')k=cl!=null&&cl<75?'parcial':'nublado'}
@@ -195,7 +210,11 @@ function sky(){let k='';if(data&&good().length){const n=nowH(),nx=new Date(Date.
  $('cond').textContent=R0?(R0.lvl&&R0.km===0?'Radar há '+ago+' min: '+W3[R0.lvl]+' sobre o local':R0.lvl&&R0.km<=15?'Radar há '+ago+' min: '+W3[R0.lvl]+' a cerca de '+R0.km+' km':'Radar há '+ago+' min: sem chuva por perto'):'Prevista para agora'+(t[0]?' · '+t[0].toLowerCase():'')}
  const ast=(x,y,q)=>nt?`<path transform="translate(${x} ${y}) scale(${q/30})" d="M8-29A30 30 0 1 0 29 12 24 24 0 0 1 8-29Z" fill="#f4eecb"/>`:`<circle cx="${x}" cy="${y}" r="${q*1.4}" fill="#ffd54a" opacity=".25"/><circle cx="${x}" cy="${y}" r="${q}" fill="#ffd54a"/>`;
  const nu=(c,o=0)=>`<g class="nu" fill="${c}"><circle cx="48" cy="${62+o}" r="22"/><circle cx="76" cy="${48+o}" r="29"/><circle cx="106" cy="${63+o}" r="21"/><rect x="48" y="${58+o}" width="58" height="26"/></g>`,go=`<path d="M52 94l-6 16M78 94l-6 16M104 94l-6 16" stroke="#a9d3ff" stroke-width="6" stroke-linecap="round"/>`;
- $('ic').innerHTML={limpo:ast(84,58,34),parcial:ast(104,38,25)+nu(nt?'#c6d0de':'#fff',8),nublado:nu('#aab6bf',-8)+nu('#e4eaee',14),chuva:nu('#d3dde6',0)+go,tempestade:nu('#b9b7cf',0)+'<path d="M82 78L62 102H76L68 118 94 94H80L90 78Z" fill="#ffd54a"/>',neblina:nu('#dfe5e8',-8)+'<path d="M30 90H120M42 104H108" stroke="#dfe5e8" stroke-width="6" stroke-linecap="round"/>'}[b]||''}
+ $('ic').setAttribute('viewBox','0 0 64 64');$('ic').innerHTML=wIcon(b,nt,FX.rain<1?1:FX.rain<4?2:3)}
+// tipo de tempo de um dia: tempestade, chuva (chance de 50%+ ou maioria dos modelos), ou nuvens das 8h às 17h
+function dayKind(d){const hs=good()[0].hourly.time.filter(t=>t.startsWith(d)&&+t.slice(11,13)>=8&&+t.slice(11,13)<=17);
+ if(hs.some(t=>maj(H('weather_code',t),x=>x>=95)))return'tempestade';const c=chance(good()[0].hourly.time.filter(t=>new Date(Date.parse(t+':00Z')-36e5).toISOString().slice(0,10)===d));
+ if(c!=null?c>=.5:maj(DD(D[2],d),x=>x>=1))return'chuva';const cl=avg(hs.map(t=>avg(H('cloud_cover',t))));return cl==null?'parcial':cl<30?'limpo':cl<75?'parcial':'nublado'}
 const card=(t,val,sub,hot)=>`<div class="card${hot?' hot':''}"><small>${t}</small><b>${val}</b><small>${sub}</small></div>`;
 const hr=t=>+t.slice(11,13);
 // soma por modelo num conjunto de horas; chuva da API vale para a hora que termina em t
