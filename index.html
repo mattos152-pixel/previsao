@@ -203,7 +203,11 @@ function wIcon(k,night,lvl=2,light){const sh=light?'#B9C7D4':null,W=light?'#FFFF
  if(k==='chuva')return wCloud(W,0,up,sh)+(lvl>=3?'<g stroke="#4FC3F7" stroke-width="3.5" stroke-linecap="round"><path d="M22 46l-4 10M33 46l-4 10M44 46l-4 10"/></g>':lvl>=2?wDrop(20,45)+wDrop(32,49)+wDrop(44,45):wDrop(25,46)+wDrop(39,46));
  return''}
 const wSvg=(k,night,lvl,light,cls='wi')=>`<svg class="${cls}" viewBox="0 0 64 64" aria-hidden="true">${wIcon(k,night,lvl,light)}</svg>`;
-function sky(){let k='';if(data&&good().length){const n=nowH(),nx=new Date(Date.parse(n+':00Z')+36e5).toISOString().slice(0,16),cod=H('weather_code',nx),cl=avg(H('cloud_cover',n)),d=ok(H('is_day',n)),h=+n.slice(11,13),dia=d.length?d[0]===1:h>=6&&h<18;
+// altura do sol em graus agora, pela posição do local (conta astronômica simples, erro de poucos minutos)
+function sunEl(lat,lon,ms){const r=Math.PI/180,d=ms/864e5-10957.5,g=(357.529+.98560028*d)*r,q=280.459+.98564736*d,L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,e=(23.439-3.6e-7*d)*r,
+ dec=Math.asin(Math.sin(e)*Math.sin(L)),ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),gm=(18.697374558+24.06570982441908*d)%24,ha=(gm*15+lon)*r-ra;
+ return Math.asin(Math.sin(lat*r)*Math.sin(dec)+Math.cos(lat*r)*Math.cos(dec)*Math.cos(ha))/r}
+function sky(){let k='';if(data&&good().length){const n=nowH(),nx=new Date(Date.parse(n+':00Z')+36e5).toISOString().slice(0,16),cod=H('weather_code',nx),cl=avg(H('cloud_cover',n)),d=ok(H('is_day',n)),h=+n.slice(11,13),dia=sunEl(P[p].a,P[p].o,Date.now())>3;
  if(maj(cod,x=>x>=95))k='tempestade';else if(maj(H('precipitation',nx),x=>x>=.5))k='chuva';else if(maj(H('weather_code',n),x=>x===45||x===48))k='neblina';else if(cl!=null)k=cl<30?'limpo':cl<75?'parcial':'nublado';
  const R0=radarFor();if(R0){if(R0.lvl>=3&&R0.km===0)k='tempestade';else if(R0.lvl>=1&&R0.km===0)k='chuva';else if(R0.lvl>=1&&R0.km<=15)k='nublado';else if(k==='chuva'||k==='tempestade')k=cl!=null&&cl<75?'parcial':'nublado'}
  if(k&&!dia)k+='-n'}
