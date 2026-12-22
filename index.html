@@ -130,6 +130,10 @@ function draw(){btns($('places'),[...P.map(x=>x.n),P[2]?'Trocar cidade':'Outra c
   $('head').textContent=k1>=0?(k1===0?'Chuva provável ':'Próxima chuva provável: ')+at(k1)+' (chance de '+pc(cs[k1])+')':k2>=0?'Chuva possível '+at(k2)+' (chance de '+pc(cs[k2])+')':'Chuva pouco provável nas próximas 48 horas'}
  else{const nx=T.find(t=>maj(H('precipitation',t),x=>x>=.5));const a=nx?ok(H('precipitation',nx)):[];
   $('head').textContent=nx?(nx===T[0]?'Chuva provável nas próximas horas':'Próxima chuva provável: '+when(nx))+' ('+a.filter(x=>x>=.5).length+' de '+a.length+' modelos)':'Sem chuva na maioria dos modelos nas próximas 48 horas'}
+ // o radar manda no "agora": se ele vê chuva sobre o local ou bem perto, a frase do topo diz isso primeiro
+ {const R0=radarFor(),W3=['','Chuva','Chuva forte','Chuva muito forte'],h=$('head').textContent;
+  if(R0&&R0.lvl&&R0.km===0)$('head').textContent=W3[R0.lvl]+' agora sobre o local (radar)'+(/pouco provável|Sem chuva/.test(h)?'. Os modelos não previam':'');
+  else if(R0&&R0.lvl&&R0.km<=10&&/pouco provável|Sem chuva/.test(h))$('head').textContent=W3[R0.lvl]+' no radar a '+R0.km+' km. Pode chegar mesmo sem previsão dos modelos'}
  const rest0=good()[0].hourly.time.filter(t=>t>n&&(t.slice(0,10)===t0||t===(ds[1]||'')+'T00:00')),rm=rest0.length>2?ok(sums(rest0)):null,c=conf(t0,0,rm&&rm.length>1?rm:null);
  $('conf').textContent=(rm&&rm.length>1?'Confiança até 0h: ':'Confiança para hoje: ')+c[0]+'. '+c[1][0].toUpperCase()+c[1].slice(1);
  const li=ds.map((d,i)=>{const b=document.createElement('button'),rr=ok(DD(D[2],d)),x=conf(d,i);b.className='day';b.setAttribute('aria-pressed',d===(day||t0));
