@@ -184,9 +184,9 @@ async function radar(){const id=++radSeq,q=P[p];try{
  if(cov){const i=(cy*256+cx)*4;if(cov.data[i+3]>0&&cov.data[i]+cov.data[i+1]+cov.data[i+2]<60)throw 0}
  // desde 2026 o RainViewer só entrega o esquema Universal Blue (2): cada cor volta para o dBZ pela tabela oficial (o mais próximo).
  // Abaixo de 15 dBZ a cor é translúcida e não conta. Graus como na legenda do Windy: 20-30 fraca, 30-40 moderada, 40-50 forte, 50+ muito forte.
- // No local = a mediana dos pontos a até 1,5 km do local (uma borda forte perto não conta como chuva forte no local)
+ // Perto = o ponto mais próximo com chuva que tenha ao menos 3 pontos com chuva em volta (um ponto solto é ruído). No local = a mediana dos pontos a até 1,5 km do local (uma borda forte perto não conta como chuva forte no local)
  const kmPx=40075*Math.cos(la)/(256*n),dbz=i=>{const D=img.data;if(D[i+3]<250)return -99;let b=-99,m=1e9;for(const[z,r,g,c]of UB){const e=(D[i]-r)**2+(D[i+1]-g)**2+(D[i+2]-c)**2;if(e<m){m=e;b=z}}return b},gr=d=>d>=50?4:d>=40?3:d>=30?2:d>=20?1:0,at=[];let near={g:0,km:99};
- for(let dy=-16;dy<=16;dy++)for(let dx=-16;dx<=16;dx++){const X=cx+dx,Y=cy+dy;if(X<0||Y<0||X>255||Y>255)continue;const d=dbz((Y*256+X)*4);const km=Math.hypot(dx,dy)*kmPx;if(km<=1.5)at.push(d);if(d<20)continue;if(km<near.km)near={g:gr(d),km}}
+ for(let dy=-16;dy<=16;dy++)for(let dx=-16;dx<=16;dx++){const X=cx+dx,Y=cy+dy;if(X<0||Y<0||X>255||Y>255)continue;const d=dbz((Y*256+X)*4);const km=Math.hypot(dx,dy)*kmPx;if(km<=1.5)at.push(d);if(d<20||km>=near.km)continue;let nb=0;for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){const A=X+u,B=Y+v;if(A>=0&&B>=0&&A<256&&B<256&&dbz((B*256+A)*4)>=20)nb++}if(nb>=3)near={g:gr(d),km}}
  at.sort((a,b)=>a-b);const g=at.length?gr(at[Math.floor(at.length/2)]):0,best=g?{g,km:0}:{g:near.g,km:Math.max(3,Math.round(near.km))};best.lvl=[0,1,1,2,3][best.g];
  if(id!==radSeq)return;RAD={key:q.a+','+q.o,time:f.time,...best}}catch{if(id===radSeq)RAD=null}
  if(id===radSeq&&data)draw()}
