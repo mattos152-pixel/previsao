@@ -176,14 +176,16 @@ const FX={k:'',n:false,rain:0,wind:0,cl:0,set(){}};
 let RAD=null,radSeq=0;
 const hm=t=>new Date(t*1e3).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'}),radarFor=()=>{const q=P[p];return RAD&&RAD.key===q.a+','+q.o&&Date.now()/1e3-RAD.time<1200?RAD:null};
 async function px(url){const c=new AbortController(),t=setTimeout(()=>c.abort(),12e3);try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw 0;const b=await createImageBitmap(await r.blob()),cv=document.createElement('canvas');cv.width=b.width;cv.height=b.height;const x=cv.getContext('2d');x.drawImage(b,0,0);return x.getImageData(0,0,b.width,b.height)}finally{clearTimeout(t)}}
+const UB=[[15,136,221,238],[20,0,163,224],[25,0,119,170],[30,0,85,136],[35,255,238,0],[40,255,170,0],[45,255,68,0],[50,193,0,0],[55,255,170,255],[60,255,119,255],[65,255,255,255]];
 async function radar(){const id=++radSeq,q=P[p];try{
  const j=await(await fetch('https://api.rainviewer.com/public/weather-maps.json')).json(),f=j?.radar?.past?.at(-1);if(!f||!j.host)throw 0;
  const z=7,n=2**z,xt=(q.o+180)/360*n,la=q.a*Math.PI/180,yt=(1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n,tx=Math.floor(xt),ty=Math.floor(yt),cx=Math.floor((xt-tx)*256),cy=Math.floor((yt-ty)*256);
- const[img,cov]=await Promise.all([px(`${j.host}${f.path}/256/${z}/${tx}/${ty}/0/0_0.png`),px(`${j.host}/v2/coverage/0/256/${z}/${tx}/${ty}/0/0_0.png`).catch(()=>null)]);
+ const[img,cov]=await Promise.all([px(`${j.host}${f.path}/256/${z}/${tx}/${ty}/2/0_0.png`),px(`${j.host}/v2/coverage/0/256/${z}/${tx}/${ty}/0/0_0.png`).catch(()=>null)]);
  if(cov){const i=(cy*256+cx)*4;if(cov.data[i+3]>0&&cov.data[i]+cov.data[i+1]+cov.data[i+2]<60)throw 0}
- // esquema 0 (preto e branco) do RainViewer: o tom de cinza é o dBZ + 32. Graus como na legenda do Windy:
- // 20-30 fraca, 30-40 moderada, 40-50 forte, 50+ muito forte; abaixo de 20 (garoa/ruído) não conta. No local = a mediana dos pontos a até 1,5 km do local (uma borda forte perto não conta como chuva forte no local)
- const kmPx=40075*Math.cos(la)/(256*n),dbz=i=>img.data[i+3]<200?-99:img.data[i]-32,gr=d=>d>=50?4:d>=40?3:d>=30?2:d>=20?1:0,at=[];let near={g:0,km:99};
+ // desde 2026 o RainViewer só entrega o esquema Universal Blue (2): cada cor volta para o dBZ pela tabela oficial (o mais próximo).
+ // Abaixo de 15 dBZ a cor é translúcida e não conta. Graus como na legenda do Windy: 20-30 fraca, 30-40 moderada, 40-50 forte, 50+ muito forte.
+ // No local = a mediana dos pontos a até 1,5 km do local (uma borda forte perto não conta como chuva forte no local)
+ const kmPx=40075*Math.cos(la)/(256*n),dbz=i=>{const D=img.data;if(D[i+3]<250)return -99;let b=-99,m=1e9;for(const[z,r,g,c]of UB){const e=(D[i]-r)**2+(D[i+1]-g)**2+(D[i+2]-c)**2;if(e<m){m=e;b=z}}return b},gr=d=>d>=50?4:d>=40?3:d>=30?2:d>=20?1:0,at=[];let near={g:0,km:99};
  for(let dy=-16;dy<=16;dy++)for(let dx=-16;dx<=16;dx++){const X=cx+dx,Y=cy+dy;if(X<0||Y<0||X>255||Y>255)continue;const d=dbz((Y*256+X)*4);const km=Math.hypot(dx,dy)*kmPx;if(km<=1.5)at.push(d);if(d<20)continue;if(km<near.km)near={g:gr(d),km}}
  at.sort((a,b)=>a-b);const g=at.length?gr(at[Math.floor(at.length/2)]):0,best=g?{g,km:0}:{g:near.g,km:Math.max(3,Math.round(near.km))};best.lvl=[0,1,1,2,3][best.g];
  if(id!==radSeq)return;RAD={key:q.a+','+q.o,time:f.time,...best}}catch{if(id===radSeq)RAD=null}
