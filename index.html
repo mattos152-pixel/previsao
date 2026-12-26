@@ -237,11 +237,18 @@ async function radar(){const id=++radSeq,q=P[p];try{
  // áreas de chuva da janela (~70 km): cada uma segue o fluxo em linha reta. Quanto ela chega perto do local, e quando
  if(best.flow){const seen=new Uint8Array(N*N),C=[],t=best.flow.b*Math.PI/180,vx=Math.sin(t)*best.flow.kmh,vy=-Math.cos(t)*best.flow.kmh;
   for(let s0=0;s0<N*N;s0++){if(seen[s0]||G[s0]<20)continue;const st=[s0];seen[s0]=1;let nn=0,sx=0,sy=0,mx=-99;
-   while(st.length){const k=st.pop(),x=k%N,y=(k/N)|0;nn++;sx+=x;sy+=y;if(G[k]>mx)mx=G[k];for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b;if(X<0||Y<0||X>=N||Y>=N)continue;const kk=Y*N+X;if(!seen[kk]&&G[kk]>=20){seen[kk]=1;st.push(kk)}}}
-   if(nn<15)continue;const cx=(sx/nn-RW)*kmPx,cy=(sy/nn-RW)*kmPx,km=Math.hypot(cx,cy),r=Math.sqrt(nn/Math.PI)*kmPx;if(km<=r+2)continue;
-   const V2=vx*vx+vy*vy,ts=V2?-(cx*vx+cy*vy)/V2:0,px2=cx+vx*Math.max(0,ts),py2=cy+vy*Math.max(0,ts),dmin=Math.hypot(px2,py2);
-   let verdict='afasta',eta=null;if(ts>0&&ts<=4){if(dmin<=r+2){verdict='chega';eta=Math.max(0,ts-Math.sqrt(Math.max(0,(r+2)**2-dmin*dmin))/Math.sqrt(V2))}else verdict='lado'}
-   C.push({x:sx/nn-RW,y:sy/nn-RW,km:Math.round(km),r,g:gr(mx),from:cmp(cx,cy),verdict,eta,miss:Math.round(dmin),side:cmp(px2,py2),nn})}
+   const pts=[];while(st.length){const k=st.pop(),x=k%N,y=(k/N)|0;nn++;sx+=x;sy+=y;pts.push(k);if(G[k]>mx)mx=G[k];for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b;if(X<0||Y<0||X>=N||Y>=N)continue;const kk=Y*N+X;if(!seen[kk]&&G[kk]>=20){seen[kk]=1;st.push(kk)}}}
+   if(nn<15)continue;
+   // cada ponto da área anda com o fluxo: a área chega se algum ponto passar a até 2 km do local nas próximas 4 h (vale para áreas de qualquer formato)
+   const V2=vx*vx+vy*vy,V=Math.sqrt(V2);let edge=1e9,eta=null,miss=1e9,mxp=0,myp=0,ax=0,ay=0,ad=1e9;const ccx=sx/nn,ccy=sy/nn;
+   for(const k of pts){const X=k%N,Y=(k/N)|0,px1=(X-RW)*kmPx,py1=(Y-RW)*kmPx,d0=Math.hypot(px1,py1);if(d0<edge)edge=d0;
+    const dc=(X-ccx)**2+(Y-ccy)**2;if(dc<ad){ad=dc;ax=X-RW;ay=Y-RW}
+    if(!V2)continue;const ts=-(px1*vx+py1*vy)/V2;if(ts<=0||ts>4)continue;const dm=Math.hypot(px1+vx*ts,py1+vy*ts);
+    if(dm<=2){const th=Math.max(0,ts-Math.sqrt(4-dm*dm)/V);if(eta==null||th<eta)eta=th}else if(dm<miss){miss=dm;mxp=px1+vx*ts;myp=py1+vy*ts}}
+   if(edge<=3||edge>70)continue;
+   const verdict=eta!=null?'chega':miss<1e9?'lado':'afasta';
+   // posição da seta: o ponto da área mais perto do centro dela (numa área em forma de C o centro pode cair fora da chuva)
+   C.push({x:ax,y:ay,km:Math.round(edge),g:gr(mx),from:cmp((ccx-RW),(ccy-RW)),verdict,eta,miss:Math.round(miss),side:cmp(mxp,myp),nn})}
   best.cells=C.sort((a,b)=>b.nn-a.nn).slice(0,4)}
  if(id!==radSeq)return;RAD={key:q.a+','+q.o,time:f.time,...best}}catch{if(id===radSeq)RAD=null}
  if(id===radSeq){if(data)draw();arrow()}}
@@ -434,7 +441,7 @@ function arrow(){const R=radarFor(),el=$('warr'),fl=R&&R.flow;if(!el)return;
  const DIR=['norte','nordeste','leste','sudeste','sul','sudoeste','oeste','noroeste'];
  $('wflow').textContent='Seta branca: '+(fl.src==='radar'?'a chuva no radar está indo para ':'o vento a uns 3 km de altura, que leva as nuvens de chuva, sopra para ')+DIR[Math.round(fl.b/45)%8]+' a '+fl.kmh+' km/h. A ponta mostra onde a chuva que estiver sobre o local estaria em uns 30 minutos.'
   +((R.cells||[]).length?' Setas amarelas: as áreas de chuva maiores, seguindo o mesmo caminho.':'');
- $('wcells').innerHTML=(R.cells||[]).map(c=>'<li><b>Chuva a '+c.km+' km a '+c.from+'</b>: '+(c.verdict==='chega'?'deve chegar ao local'+(c.eta!=null?' em cerca de '+hmDur(c.eta):''):c.verdict==='lado'?'deve passar a uns '+Math.max(5,c.miss)+' km '+(/^(norte|sul|leste|oeste)$/.test(c.side)?'ao ':'a ')+c.side+' do local':'está indo para longe')+'</li>').join('')}
+ $('wcells').innerHTML=(R.cells||[]).map(c=>'<li><b>Chuva a '+c.km+' km, ao '.replace(' ao ',/^(norte|sul)$/.test(c.from)?' ao ':' a ')+c.from+'</b>: '+(c.verdict==='chega'?'deve chegar ao local'+(c.eta!=null?' em cerca de '+hmDur(c.eta):''):c.verdict==='lado'?'deve passar a uns '+Math.max(5,c.miss)+' km '+(/^(norte|sul)$/.test(c.side)?'ao ':'a ')+c.side+' do local':'está indo para longe')+'</li>').join('')}
 function wind(){$('warr').classList.remove('off');arrow();$('wlg').hidden=w!=='radar';$('wpin').classList.remove('off');$('wcap').classList.remove('off');$('wpn').textContent=P[p].n;const q=P[p],a=q.a.toFixed(3),o=q.o.toFixed(3);$('wf').src=`https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km%2Fh&zoom=9&overlay=${w}&product=${w==='radar'?'radar':'ecmwf'}&level=surface&lat=${a}&lon=${o}&marker=true`;$('wl').href=`https://www.windy.com/${a}/${o}?${a},${o},9`}
 async function one(m,q){const c=new AbortController(),t=setTimeout(()=>c.abort(),15e3);try{
  const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${q.a}&longitude=${q.o}&hourly=${V.map(x=>x[0])},cloud_cover,weather_code,is_day,relative_humidity_2m&past_days=3&daily=${D}&models=${m}&forecast_days=15&timezone=auto`,{signal:c.signal});if(!r.ok)throw 0;const j=await r.json();if(!j.hourly||!j.daily)throw 0;return j}catch{return null}finally{clearTimeout(t)}}
