@@ -192,7 +192,7 @@ async function rgrid(host,path,gx,gy){const N=2*RW+1,G=new Int8Array(N*N).fill(-
  await Promise.all(tl.map(async([tx,ty])=>{const im=await px(`${host}${path}/256/7/${tx}/${ty}/2/0_0.png`),D=im.data;
   for(let y=Math.max(y0,ty*256);y<Math.min(y0+N,ty*256+256);y++)for(let x=Math.max(x0,tx*256);x<Math.min(x0+N,tx*256+256);x++){const q=((y-ty*256)*256+(x-tx*256))*4;G[(y-y0)*N+(x-x0)]=ubz(D[q],D[q+1],D[q+2],D[q+3])}}));
  return G}
-const cmp=(x,y)=>['norte','nordeste','leste','sudeste','sul','sudoeste','oeste','noroeste'][Math.round(((Math.atan2(x,-y)*180/Math.PI)+360)%360/45)%8],hmDur=h=>h<1?Math.max(10,Math.round(h*60/10)*10)+' min':Math.floor(h)+'h'+(Math.round(h%1*6)*10%60?String(Math.round(h%1*6)*10%60).padStart(2,'0'):'');
+const cmp=(x,y)=>['norte','nordeste','leste','sudeste','sul','sudoeste','oeste','noroeste'][Math.round(((Math.atan2(x,-y)*180/Math.PI)+360)%360/45)%8],hmDur=h=>h<1?(h*60<=5?'poucos minutos':Math.round(h*12)*5+' min'):Math.floor(h)+'h'+(Math.round(h%1*6)*10%60?String(Math.round(h%1*6)*10%60).padStart(2,'0'):'');
 async function wind7(q){const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${q.a}&longitude=${q.o}&hourly=wind_speed_700hPa,wind_direction_700hPa&forecast_days=1&timezone=America%2FSao_Paulo`);if(!r.ok)throw 0;
  const h=(await r.json()).hourly,i=h?.time?.indexOf(nowLocal().slice(0,13).replace(' ','T')+':00');if(!(i>=0)||h.wind_direction_700hPa[i]==null)throw 0;return{dir:h.wind_direction_700hPa[i],kmh:h.wind_speed_700hPa[i]}}
 async function radar(){const id=++radSeq,q=P[p];try{
@@ -249,7 +249,13 @@ async function radar(){const id=++radSeq,q=P[p];try{
    const verdict=eta!=null?'chega':miss<1e9?'lado':'afasta';
    // posição da seta: o ponto da área mais perto do centro dela (numa área em forma de C o centro pode cair fora da chuva)
    C.push({x:ax,y:ay,km:Math.round(edge),g:gr(mx),from:cmp((ccx-RW),(ccy-RW)),verdict,eta,miss:Math.round(miss),side:cmp(mxp,myp),nn})}
-  best.cells=C.sort((a,b)=>b.nn-a.nn).slice(0,4)}
+  // o tempo conta de agora, não da hora da imagem
+  const ageH=Math.max(0,(Date.now()/1e3-f.time)/3600);for(const c of C)if(c.eta!=null)c.eta=Math.max(0,c.eta-ageH);
+  best.cells=C.sort((a,b)=>b.nn-a.nn).slice(0,4);
+  // uma só resposta: a frase do topo e a linha do radar usam a mesma conta da lista (cada ponto da chuva seguindo o fluxo)
+  if(!g){const ch=C.filter(c=>c.verdict==='chega'),cl=C.filter(c=>c.km<=25).sort((a,b)=>a.km-b.km)[0];
+   if(ch.length){const e=Math.min(...ch.map(c=>c.eta));if(e<=1){best.eta=Math.round(e*12)*5;best.trend='aprox'}else{delete best.eta;best.trend='aprox'}}
+   else{delete best.eta;if(cl)best.trend=cl.verdict==='afasta'?'afasta':'lado'}}}
  if(id!==radSeq)return;RAD={key:q.a+','+q.o,time:f.time,...best}}catch{if(id===radSeq)RAD=null}
  if(id===radSeq){if(data)draw();arrow()}}
 // ícones do tempo, chapados: sol laranja, nuvem branca, gotas azuis, raio amarelo, lua verde-água (desenho próprio, 64x64)
