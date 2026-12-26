@@ -176,10 +176,11 @@ const FX={k:'',n:false,rain:0,wind:0,cl:0,set(){}};
 // radar (RainViewer): lê a imagem de radar mais recente em volta do ponto
 let RAD=null,radSeq=0;
 const rhNow=()=>data&&good().length?avg(H('relative_humidity_2m',nowH())):null,dry=R=>R&&R.g===1&&R.km<=3&&rhNow()!=null&&rhNow()<50;
-const radMv=R=>{if(R&&R.wd&&(R.g||R.eta!=null)){const t=R.trend==='aprox'?'vento a favor, deve vir para cá'+(R.eta!=null?(R.eta<=5?' a qualquer momento':' em cerca de '+R.eta+' min'):''):R.trend==='afasta'?'vento contra, deve se afastar':'deve passar ao lado';
+const DIR8=['norte','nordeste','leste','sudeste','sul','sudoeste','oeste','noroeste'],endTxt=R=>R.end==null?'':R.end<0?'. Deve continuar por mais de 2 horas':R.end<=5?'. Deve parar em poucos minutos':'. Deve parar em cerca de '+R.end+' min';
+const radMv=R=>{if(R&&!R.mv&&R.flow&&(R.km===0&&R.g||R.edge))return', indo para '+DIR8[Math.round(R.flow.b/45)%8]+' a '+R.flow.kmh+' km/h (vento em altura)'+(R.km===0?endTxt(R):'');if(R&&R.wd&&(R.g||R.eta!=null)){const t=R.trend==='aprox'?'vento a favor, deve vir para cá'+(R.eta!=null?(R.eta<=5?' a qualquer momento':' em cerca de '+R.eta+' min'):''):R.trend==='afasta'?'vento contra, deve se afastar':'deve passar ao lado';
   return'. Vento em altura leva a chuva para '+R.wd.to+' ('+R.wd.kmh+' km/h): '+t}
  if(!R||!R.mv)return'';const a=R.mv.dir?', indo para '+R.mv.dir+' a '+R.mv.kmh+' km/h':', quase parada';
- if(R.km===0)return a+(R.end!=null?'. Deve parar em cerca de '+Math.max(5,R.end)+' min':'');
+ if(R.km===0)return a+endTxt(R);
  if(R.eta!=null)return a+'. Deve chegar '+(R.eta<=5?'a qualquer momento':'em cerca de '+R.eta+' min');
  if(!R.g)return'';return a+(R.trend==='afasta'?'. Está se afastando':R.trend==='aprox'?'. Está se aproximando':R.trend==='parada'?'':'. Deve passar ao lado')};
 const hm=t=>new Date(t*1e3).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'}),radarFor=()=>{const q=P[p];return RAD&&RAD.key===q.a+','+q.o&&Date.now()/1e3-RAD.time<1200?RAD:null};
@@ -234,6 +235,8 @@ async function radar(){const id=++radSeq,q=P[p];try{
   if(best.trend==='aprox'&&W7.kmh>=5)best.eta=Math.max(0,Math.round(Math.max(0,near.km-1.5)/W7.kmh*60-Math.max(0,(Date.now()/1e3-f.time)/60)));if(best.eta>60)delete best.eta}
  if(best.mv&&best.mv.dir)best.flow={b:(Math.atan2(best.mv.vx,-best.mv.vy)*180/Math.PI+360)%360,kmh:best.mv.kmh,src:'radar'};
  else if(W7&&W7.kmh>=3)best.flow={b:(W7.dir+180)%360,kmh:Math.round(W7.kmh),src:'vento'};
+ if(best.flow&&g0&&best.end==null){const t=best.flow.b*Math.PI/180,k=best.flow.kmh/60/kmPx,ux=Math.sin(t)*k,uy=-Math.cos(t)*k,age=Math.max(0,(Date.now()/1e3-f.time)/60);
+  best.end=-1;for(let m=5;m<=120;m+=5)if(med(G,RW-ux*m,RW-uy*m)<20){best.end=Math.max(0,Math.round((m-age)/5)*5);break}}
  // áreas de chuva da janela (~70 km): cada uma segue o fluxo em linha reta. Quanto ela chega perto do local, e quando
  if(best.flow){const seen=new Uint8Array(N*N),C=[],t=best.flow.b*Math.PI/180,vx=Math.sin(t)*best.flow.kmh,vy=-Math.cos(t)*best.flow.kmh;
   for(let s0=0;s0<N*N;s0++){if(seen[s0]||G[s0]<20)continue;const st=[s0];seen[s0]=1;let nn=0,sx=0,sy=0,mx=-99;
@@ -447,7 +450,7 @@ function arrow(){const R=radarFor(),el=$('warr'),fl=R&&R.flow;if(!el)return;
  const DIR=['norte','nordeste','leste','sudeste','sul','sudoeste','oeste','noroeste'];
  $('wflow').textContent='Seta branca: '+(fl.src==='radar'?'a chuva no radar está indo para ':'o vento a uns 3 km de altura, que leva as nuvens de chuva, sopra para ')+DIR[Math.round(fl.b/45)%8]+' a '+fl.kmh+' km/h. A ponta mostra onde a chuva que estiver sobre o local estaria em uns 30 minutos.'
   +((R.cells||[]).length?' Setas amarelas: as áreas de chuva maiores, seguindo o mesmo caminho.':'');
- $('wcells').innerHTML=(R.cells||[]).map(c=>'<li><b>Chuva a '+c.km+' km, ao '.replace(' ao ',/^(norte|sul)$/.test(c.from)?' ao ':' a ')+c.from+'</b>: '+(c.verdict==='chega'?'deve chegar ao local'+(c.eta!=null?' em cerca de '+hmDur(c.eta):''):c.verdict==='lado'?'deve passar a uns '+Math.max(5,c.miss)+' km '+(/^(norte|sul)$/.test(c.side)?'ao ':'a ')+c.side+' do local':'está indo para longe')+'</li>').join('')}
+ $('wcells').innerHTML=(R.g&&R.km===0||R.edge?'<li><b>'+(R.edge?'Você está na borda da chuva':'Chuva sobre o local')+'</b>: '+(R.edge?'a área anda para '+DIR8[Math.round(fl.b/45)%8]:endTxt(R).replace(/^\. /,'').replace(/^D/,'d')||'a área anda para '+DIR8[Math.round(fl.b/45)%8])+'</li>':'')+(R.cells||[]).map(c=>'<li><b>Chuva a '+c.km+' km, ao '.replace(' ao ',/^(norte|sul)$/.test(c.from)?' ao ':' a ')+c.from+'</b>: '+(c.verdict==='chega'?'deve chegar ao local'+(c.eta!=null?' em cerca de '+hmDur(c.eta):''):c.verdict==='lado'?'deve passar a uns '+Math.max(5,c.miss)+' km '+(/^(norte|sul)$/.test(c.side)?'ao ':'a ')+c.side+' do local':'está indo para longe')+'</li>').join('')}
 function wind(){$('warr').classList.remove('off');arrow();$('wlg').hidden=w!=='radar';$('wpin').classList.remove('off');$('wcap').classList.remove('off');$('wpn').textContent=P[p].n;const q=P[p],a=q.a.toFixed(3),o=q.o.toFixed(3);$('wf').src=`https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km%2Fh&zoom=9&overlay=${w}&product=${w==='radar'?'radar':'ecmwf'}&level=surface&lat=${a}&lon=${o}&marker=true`;$('wl').href=`https://www.windy.com/${a}/${o}?${a},${o},9`}
 async function one(m,q){const c=new AbortController(),t=setTimeout(()=>c.abort(),15e3);try{
  const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${q.a}&longitude=${q.o}&hourly=${V.map(x=>x[0])},cloud_cover,weather_code,is_day,relative_humidity_2m&past_days=3&daily=${D}&models=${m}&forecast_days=15&timezone=auto`,{signal:c.signal});if(!r.ok)throw 0;const j=await r.json();if(!j.hourly||!j.daily)throw 0;return j}catch{return null}finally{clearTimeout(t)}}
