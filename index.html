@@ -517,5 +517,11 @@ let rc=0;$('rf').onsubmit=async e=>{e.preventDefault();const q=$('rq').value.tri
  $('rm').textContent=L.length?'Toque no destino certo:':'Nenhuma cidade encontrada.';
  $('rr').replaceChildren(...L.map(l=>{const b=document.createElement('button');b.type='button';b.textContent=[...new Set([l.name,l.admin2,l.admin1].filter(Boolean))].join(', ');b.onclick=()=>{$('rr').replaceChildren();route({n:l.name,a:l.latitude,o:l.longitude})};return b}))}catch{if(id===rc)$('rm').textContent='Sem conexão para buscar.'}};
 const sc=load('prev-cidade');if(sc&&sc.n&&isFinite(sc.a)&&isFinite(sc.o))P[2]=sc;
-const pl=load('prev-local');go(P[pl]?pl:0);
+// com "Meu local" pelo GPS: o app abre sempre nele e atualiza a posição em silêncio (ao abrir e ao voltar para o app, no máximo a cada 10 min)
+let gpsT=0;function locate(){if(!P[2]?.g||!navigator.geolocation||Date.now()-gpsT<6e5)return;gpsT=Date.now();
+ navigator.geolocation.getCurrentPosition(g=>{const a=+g.coords.latitude.toFixed(3),o=+g.coords.longitude.toFixed(3),q=P[2];if(!q?.g)return;
+  const km=Math.hypot((a-q.a)*111,(o-q.o)*111*Math.cos(a*Math.PI/180));if(km<.3)return;
+  try{localStorage.removeItem(ck(q))}catch{}P[2]={...q,a,o};save('prev-cidade',P[2]);if(p===2)go(2)},()=>{},{timeout:1e4,maximumAge:3e5,enableHighAccuracy:false})}
+const pl=load('prev-local');go(P[2]?.g?2:P[pl]?pl:0);setTimeout(locate,800);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&p===2)locate()});
 }</script></body></html>
