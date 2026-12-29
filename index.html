@@ -128,7 +128,7 @@ function draw(){btns($('places'),[...P.map(x=>x.n),P[2]?'Trocar cidade':'Outra c
  if(data.e){const cs=T.map((t,k)=>chance(win(k))),k1=cs.findIndex(x=>x>=.5),k2=cs.findIndex(x=>x>=.3);
   const at=k=>k===0?'nas próximas 3 horas':when(T[k]);
   $('head').textContent=k1>=0?(k1===0?'Chuva provável ':'Próxima chuva provável: ')+at(k1)+' (chance de '+pc(cs[k1])+')':k2>=0?'Chuva possível '+at(k2)+' (chance de '+pc(cs[k2])+')':(()=>{const td=T.filter(t=>t.slice(0,10)===n.slice(0,10)||t===ds[1]+'T00:00'),cd=td.length?chance(td):null;
-   return cd!=null&&cd>=.3?'Pancadas isoladas possíveis até o fim do dia (chance de '+pc(cd)+'), sem horário certo: podem cair em um lugar e não no vizinho':'Chuva pouco provável nas próximas 48 horas'})()}
+   return cd!=null&&cd>=.3?'Pancadas isoladas possíveis até o fim do dia (chance de '+pc(cd)+'), sem horário certo: pode chover num ponto e a poucos quilômetros não':'Chuva pouco provável nas próximas 48 horas'})()}
  else{const nx=T.find(t=>maj(H('precipitation',t),x=>x>=.5));const a=nx?ok(H('precipitation',nx)):[];
   $('head').textContent=nx?(nx===T[0]?'Chuva provável nas próximas horas':'Próxima chuva provável: '+when(nx))+' ('+a.filter(x=>x>=.5).length+' de '+a.length+' modelos)':'Sem chuva na maioria dos modelos nas próximas 48 horas'}
  // o radar manda no "agora": se ele vê chuva sobre o local ou bem perto, a frase do topo diz isso primeiro
